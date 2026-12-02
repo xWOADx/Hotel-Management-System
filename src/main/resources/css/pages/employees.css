@@ -1,0 +1,27 @@
+.employee-avatar {
+    -fx-background-color: -app-primary-soft;
+    -fx-background-radius: 100px;
+}
+
+.employee-avatar-text {
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-primary;
+}
+
+.employee-stat-value {
+    -fx-text-fill: -app-primary;
+    -fx-font-size: 30px;
+}
+
+.employee-detail-value {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-text;
+}
+
+.employee-hotel-information {
+    -fx-font-size: 14px;
+    -fx-text-fill: -app-text;
+    -fx-line-spacing: 5px;
+}

@@ -1,0 +1,126 @@
+.sidebar {
+    -fx-background-color: -app-sidebar;
+    -fx-padding: 20px 12px;
+    -fx-spacing: 6px;
+    -fx-pref-width: 240px;
+}
+
+.brand-title {
+    -fx-text-fill: white;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.brand-subtitle {
+    -fx-text-fill: -app-sidebar-text;
+    -fx-font-size: 10px;
+}
+
+.navigation-heading {
+    -fx-text-fill: -app-sidebar-text;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 18px 12px 6px 12px;
+}
+
+.navigation-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8px;
+    -fx-text-fill: -app-sidebar-text;
+    -fx-alignment: center-left;
+    -fx-padding: 12px 14px;
+    -fx-graphic-text-gap: 14px;
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
+    -fx-cursor: hand;
+}
+
+.navigation-button .ikonli-font-icon {
+    -fx-icon-color: -app-sidebar-text;
+}
+
+.navigation-button:hover {
+    -fx-background-color: -app-sidebar-hover;
+    -fx-text-fill: white;
+}
+
+.navigation-button.active {
+    -fx-background-color: -app-sidebar-active;
+    -fx-text-fill: -app-sidebar-selected;
+    -fx-font-weight: bold;
+}
+
+.navigation-button.active .ikonli-font-icon {
+    -fx-icon-color: -app-sidebar-selected;
+}
+
+.sidebar-footer {
+    -fx-border-color: #FFFFFF20 transparent transparent transparent;
+    -fx-padding: 16px 8px 0 8px;
+}
+
+/* Sidebar contrast correction */
+
+.sidebar .brand-title {
+    -fx-text-fill: #FFFFFF;
+}
+
+.sidebar .brand-subtitle {
+    -fx-text-fill: #A5B8D0;
+}
+
+.sidebar .navigation-heading {
+    -fx-text-fill: #8FA6C2;
+}
+
+.sidebar .navigation-button {
+    -fx-text-fill: #CBD5E1;
+}
+
+.sidebar .navigation-button:hover {
+    -fx-text-fill: #FFFFFF;
+}
+
+.sidebar .navigation-button:selected,
+.sidebar .navigation-button.active {
+    -fx-text-fill: #FFFFFF;
+}
+
+.sidebar .sidebar-footer {
+    -fx-text-fill: #94A3B8;
+}
+
+.sidebar .muted-text {
+    -fx-text-fill: #94A3B8;
+}
+
+.sidebar .app-icon {
+    -fx-icon-color: #CBD5E1;
+}
+
+.sidebar .navigation-button:selected .ikonli-font-icon,
+.sidebar .navigation-button.active .ikonli-font-icon {
+    -fx-icon-color: #FFFFFF;
+}
+
+/* Sidebar typography */
+
+.sidebar .brand-title {
+    -fx-font-size: 24px;
+}
+
+.sidebar .brand-subtitle {
+    -fx-font-size: 10px;
+}
+
+.sidebar .navigation-heading {
+    -fx-font-size: 11px;
+}
+
+.sidebar .navigation-button {
+    -fx-font-size: 14px;
+}
+
+.sidebar .sidebar-footer {
+    -fx-font-size: 11px;
+}

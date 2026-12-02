@@ -1,0 +1,14 @@
+.guest-avatar {
+    -fx-background-color: -app-primary-soft;
+    -fx-background-radius: 100px;
+    -fx-text-fill: -app-primary;
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+    -fx-alignment: center;
+}
+
+.guest-profile-value {
+    -fx-text-fill: -app-text;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}

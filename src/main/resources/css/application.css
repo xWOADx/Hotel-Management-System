@@ -1,0 +1,163 @@
+@import "components/buttons.css";
+@import "components/tables.css";
+@import "components/forms.css";
+@import "components/cards.css";
+@import "components/navigation.css";
+@import "components/status.css";
+@import "components/notifications.css";
+@import "components/dialogs.css";
+@import "components/shell.css";
+@import "pages/dashboard.css";
+@import "pages/entities.css";
+@import "pages/hotels.css";
+@import "pages/rooms.css";
+@import "pages/guests.css";
+@import "pages/reservations.css";
+@import "pages/payments.css";
+@import "pages/employees.css";
+@import "pages/settings.css";
+@import "components/refinements.css";
+
+
+/* Global typography */
+
+.root {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-background-color: -app-background;
+    -fx-accent: -app-primary;
+    -fx-focus-color: -app-primary;
+}
+
+.label {
+    -fx-text-fill: -app-text;
+}
+
+.display-title {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+}
+
+.page-title {
+    -fx-font-size: 27px;
+    -fx-font-weight: bold;
+}
+
+.section-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.card-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: -app-text-secondary;
+}
+
+.muted-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: -app-text-muted;
+}
+
+.app-icon {
+    -fx-icon-color: -app-text-secondary;
+}
+
+.primary-icon {
+    -fx-icon-color: -app-primary;
+}
+
+.success-icon {
+    -fx-icon-color: -app-success;
+}
+
+.warning-icon {
+    -fx-icon-color: -app-warning;
+}
+
+.danger-icon {
+    -fx-icon-color: -app-danger;
+}
+
+/* Layout */
+
+.app-background {
+    -fx-background-color: -app-background;
+}
+
+.surface {
+    -fx-background-color: -app-surface;
+}
+
+.page-container {
+    -fx-background-color: -app-background;
+    -fx-padding: 28px;
+    -fx-spacing: 20px;
+}
+
+.top-bar {
+    -fx-background-color: -app-surface;
+    -fx-border-color: transparent transparent -app-border transparent;
+    -fx-padding: 14px 24px;
+    -fx-alignment: center-left;
+    -fx-spacing: 14px;
+}
+
+.separator .line {
+    -fx-border-color: -app-border;
+    -fx-border-width: 1px 0 0 0;
+}
+
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: -app-text-muted;
+    -fx-background-radius: 8px;
+}
+
+.tooltip {
+    -fx-background-color: #14253B;
+    -fx-text-fill: white;
+    -fx-background-radius: 6px;
+    -fx-padding: 8px 12px;
+    -fx-font-size: 12px;
+}
+
+/* Global typography */
+
+.root {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 14px;
+}
+
+.button,
+.text-field,
+.password-field,
+.combo-box,
+.date-picker,
+.check-box,
+.radio-button,
+.table-view {
+    -fx-font-size: 14px;
+}
+
+.table-view .column-header .label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}

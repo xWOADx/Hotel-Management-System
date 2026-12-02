@@ -1,0 +1,68 @@
+.button {
+    -fx-cursor: hand;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-padding: 9px 16px;
+    -fx-font-weight: bold;
+}
+
+.primary-button {
+    -fx-background-color: -app-primary;
+    -fx-text-fill: white;
+}
+
+.primary-button:hover {
+    -fx-background-color: -app-primary-hover;
+}
+
+.primary-button:pressed {
+    -fx-background-color: -app-primary-pressed;
+}
+
+.primary-button .ikonli-font-icon {
+    -fx-icon-color: white;
+}
+
+.secondary-button {
+    -fx-background-color: -app-surface;
+    -fx-text-fill: -app-text;
+    -fx-border-color: -app-border;
+}
+
+.secondary-button:hover {
+    -fx-background-color: -app-surface-hover;
+}
+
+.danger-button {
+    -fx-background-color: -app-danger-soft;
+    -fx-text-fill: -app-danger;
+}
+
+.danger-button:hover {
+    -fx-background-color: -app-danger;
+    -fx-text-fill: white;
+}
+
+.ghost-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -app-text-secondary;
+}
+
+.ghost-button:hover {
+    -fx-background-color: -app-surface-hover;
+}
+
+.icon-button {
+    -fx-background-color: transparent;
+    -fx-padding: 8px;
+    -fx-background-radius: 8px;
+}
+
+.icon-button:hover {
+    -fx-background-color: -app-surface-hover;
+}
+
+.button:disabled {
+    -fx-opacity: 0.45;
+    -fx-cursor: default;
+}

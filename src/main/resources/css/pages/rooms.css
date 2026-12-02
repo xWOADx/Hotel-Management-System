@@ -1,0 +1,13 @@
+/* Operational status summary */
+
+.room-operational-value {
+    -fx-text-fill: -app-success;
+}
+
+.room-maintenance-value {
+    -fx-text-fill: -app-warning;
+}
+
+.room-unavailable-value {
+    -fx-text-fill: -app-danger;
+}

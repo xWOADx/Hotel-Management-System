@@ -1,0 +1,68 @@
+.form-container {
+    -fx-spacing: 16px;
+    -fx-padding: 24px;
+}
+
+.form-label {
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-text-fill: -app-text-secondary;
+}
+
+.form-input {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 8px;
+    -fx-border-color: -app-border;
+    -fx-border-radius: 8px;
+    -fx-padding: 9px 12px;
+    -fx-text-fill: -app-text;
+    -fx-prompt-text-fill: -app-text-muted;
+}
+
+.form-input:focused {
+    -fx-border-color: -app-primary;
+}
+
+.form-input:error {
+    -fx-border-color: -app-danger;
+}
+
+.search-field {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 8px;
+    -fx-border-color: -app-border;
+    -fx-border-radius: 8px;
+    -fx-padding: 10px 14px;
+    -fx-pref-width: 280px;
+    -fx-text-fill: -app-text;
+    -fx-prompt-text-fill: -app-text-muted;
+}
+
+.search-field:focused {
+    -fx-border-color: -app-primary;
+}
+
+.form-error {
+    -fx-text-fill: -app-danger;
+    -fx-font-size: 11px;
+}
+
+.form-hint {
+    -fx-text-fill: -app-text-muted;
+    -fx-font-size: 11px;
+}
+
+.combo-box,
+.date-picker {
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+}
+
+.text-area {
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+}
+
+.text-area .content {
+    -fx-background-radius: 8px;
+}

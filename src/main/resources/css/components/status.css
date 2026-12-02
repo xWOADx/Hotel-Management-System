@@ -1,0 +1,32 @@
+.status-badge {
+    -fx-background-radius: 20px;
+    -fx-padding: 5px 10px;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-alignment: center;
+}
+
+.status-success {
+    -fx-background-color: -app-success-soft;
+    -fx-text-fill: -app-success;
+}
+
+.status-warning {
+    -fx-background-color: -app-warning-soft;
+    -fx-text-fill: -app-warning;
+}
+
+.status-danger {
+    -fx-background-color: -app-danger-soft;
+    -fx-text-fill: -app-danger;
+}
+
+.status-info {
+    -fx-background-color: -app-info-soft;
+    -fx-text-fill: -app-info;
+}
+
+.status-neutral {
+    -fx-background-color: -app-surface-hover;
+    -fx-text-fill: -app-text-secondary;
+}

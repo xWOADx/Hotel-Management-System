@@ -1,0 +1,104 @@
+.settings-page {
+    -fx-spacing: 20px;
+}
+
+.settings-section {
+    -fx-padding: 24px;
+    -fx-spacing: 18px;
+}
+
+.settings-option-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-text;
+}
+
+.settings-save-status {
+    -fx-font-size: 12px;
+    -fx-text-fill: -app-success;
+}
+
+.settings-save-error {
+    -fx-text-fill: -app-danger;
+}
+
+.settings-theme-button {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 12px;
+    -fx-border-color: -app-border;
+    -fx-border-radius: 12px;
+    -fx-border-width: 2px;
+    -fx-padding: 14px;
+    -fx-graphic-text-gap: 12px;
+    -fx-text-fill: -app-text;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.settings-theme-button:hover {
+    -fx-background-color: -app-surface-hover;
+    -fx-border-color: -app-primary;
+}
+
+.settings-theme-button:selected {
+    -fx-background-color: -app-primary-soft;
+    -fx-border-color: -app-primary;
+    -fx-text-fill: -app-primary;
+}
+
+.settings-theme-preview {
+    -fx-padding: 10px;
+    -fx-background-radius: 8px;
+}
+
+.settings-preview-light {
+    -fx-background-color: #E9EEF5;
+}
+
+.settings-preview-dark {
+    -fx-background-color: #101827;
+}
+
+.settings-preview-sidebar {
+    -fx-background-color: #14253B;
+    -fx-background-radius: 5px;
+}
+
+.settings-preview-light .settings-preview-surface {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 4px;
+}
+
+.settings-preview-dark .settings-preview-surface {
+    -fx-background-color: #26354B;
+    -fx-background-radius: 4px;
+}
+
+.settings-volume-value {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-primary;
+}
+
+.settings-information {
+    -fx-background-color: -app-primary-soft;
+    -fx-background-radius: 8px;
+    -fx-padding: 14px;
+    -fx-text-fill: -app-text;
+    -fx-font-size: 13px;
+}
+
+.settings-about {
+    -fx-padding: 30px;
+}
+
+.settings-about-brand {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-primary;
+}
+
+.settings-section .separator .line {
+    -fx-border-color: -app-border;
+    -fx-border-width: 1px 0 0 0;
+}

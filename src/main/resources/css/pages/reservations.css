@@ -1,0 +1,15 @@
+.reservation-confirmed-value {
+    -fx-text-fill: -app-info;
+}
+
+.reservation-checked-in-value {
+    -fx-text-fill: -app-success;
+}
+
+.reservation-completed-value {
+    -fx-text-fill: -app-text-secondary;
+}
+
+.reservation-cancelled-value {
+    -fx-text-fill: -app-danger;
+}

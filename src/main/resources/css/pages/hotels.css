@@ -1,0 +1,9 @@
+.hotel-rating {
+    -fx-text-fill: #C99524;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.hotel-overview {
+    -fx-padding: 12px 0;
+}

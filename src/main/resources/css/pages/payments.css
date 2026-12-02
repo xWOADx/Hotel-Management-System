@@ -1,0 +1,69 @@
+.payment-revenue-value {
+    -fx-text-fill: -app-success;
+    -fx-font-size: 32px;
+}
+
+.payment-count-value {
+    -fx-text-fill: -app-primary;
+    -fx-font-size: 32px;
+}
+
+.payment-progress {
+    -fx-pref-height: 9px;
+    -fx-max-height: 9px;
+}
+
+.payment-progress > .track {
+    -fx-background-color: -app-border;
+    -fx-background-radius: 20px;
+}
+
+.payment-progress > .bar {
+    -fx-background-insets: 0;
+    -fx-background-radius: 20px;
+    -fx-padding: 0;
+}
+
+.payment-cash-progress > .bar {
+    -fx-background-color: -app-success;
+}
+
+.payment-card-progress > .bar {
+    -fx-background-color: -app-primary;
+}
+
+.payment-transfer-progress > .bar {
+    -fx-background-color: #8B5CF6;
+}
+
+.payment-transfer-badge {
+    -fx-background-color: rgba(139, 92, 246, 0.16);
+    -fx-text-fill: #A78BFA;
+}
+
+.payment-reservation-summary {
+    -fx-background-color: -app-primary-soft;
+    -fx-background-radius: 10px;
+    -fx-padding: 16px;
+    -fx-text-fill: -app-text;
+    -fx-line-spacing: 5px;
+    -fx-max-width: infinity;
+}
+
+.payment-detail-text {
+    -fx-text-fill: -app-text;
+    -fx-font-size: 14px;
+    -fx-line-spacing: 7px;
+}
+
+.payment-positive-value {
+    -fx-text-fill: -app-warning;
+}
+
+.payment-negative-value {
+    -fx-text-fill: -app-info;
+}
+
+.payment-balanced-value {
+    -fx-text-fill: -app-success;
+}

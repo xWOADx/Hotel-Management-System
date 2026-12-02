@@ -1,0 +1,116 @@
+/* Main workspace */
+
+.content-area {
+    -fx-background-color: -app-background;
+}
+
+.topbar-title {
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-text;
+}
+
+.sidebar-brand {
+    -fx-padding: 6px 4px 22px 4px;
+}
+
+.brand-mark {
+    -fx-background-color: #315E9B;
+    -fx-background-radius: 12px;
+    -fx-text-fill: white;
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-alignment: center;
+    -fx-min-width: 44px;
+    -fx-min-height: 44px;
+    -fx-pref-width: 44px;
+    -fx-pref-height: 44px;
+}
+
+.sidebar-footer-label {
+    -fx-font-size: 10px;
+    -fx-text-fill: -app-sidebar-text;
+}
+
+.sidebar .navigation-button {
+    -fx-min-height: 44px;
+}
+
+.sidebar .navigation-button .app-icon {
+    -fx-icon-color: -app-sidebar-text;
+}
+
+.sidebar .navigation-button.active .app-icon {
+    -fx-icon-color: white;
+}
+
+/* Startup screen */
+
+.splash-screen {
+    -fx-background-color: linear-gradient(
+        to bottom right, #101E30, #203B59
+    );
+    -fx-padding: 32px;
+    -fx-spacing: 14px;
+}
+
+.splash-logo {
+    -fx-background-color: #315E9B;
+    -fx-background-radius: 20px;
+    -fx-border-color: #6485AB;
+    -fx-border-radius: 20px;
+    -fx-text-fill: white;
+    -fx-font-size: 44px;
+    -fx-font-weight: bold;
+    -fx-min-width: 82px;
+    -fx-min-height: 82px;
+    -fx-alignment: center;
+}
+
+.splash-title {
+    -fx-text-fill: white;
+    -fx-font-size: 42px;
+    -fx-font-weight: bold;
+}
+
+.splash-subtitle {
+    -fx-text-fill: #A6B7CA;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 20px 0;
+}
+
+.splash-progress {
+    -fx-pref-height: 6px;
+    -fx-max-height: 6px;
+}
+
+.splash-progress .track {
+    -fx-background-color: #344B65;
+    -fx-background-radius: 10px;
+    -fx-background-insets: 0;
+}
+
+.splash-progress .bar {
+    -fx-background-color: #78A8E5;
+    -fx-background-radius: 10px;
+    -fx-background-insets: 0;
+    -fx-padding: 3px;
+}
+
+.splash-status {
+    -fx-text-fill: #C0D0E3;
+    -fx-font-size: 12px;
+}
+
+.splash-error {
+    -fx-text-fill: #FCA5A5;
+    -fx-font-size: 12px;
+    -fx-text-alignment: center;
+}
+
+.splash-version {
+    -fx-text-fill: #8299B5;
+    -fx-font-size: 10px;
+    -fx-padding: 16px 0 0 0;
+}

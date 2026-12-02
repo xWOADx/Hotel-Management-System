@@ -1,0 +1,46 @@
+.custom-dialog {
+    -fx-background-color: -app-surface;
+    -fx-border-color: -app-border;
+    -fx-border-width: 1px;
+}
+
+.dialog-header {
+    -fx-background-color: -app-surface;
+    -fx-padding: 18px 24px;
+    -fx-border-color:
+        transparent transparent -app-border transparent;
+}
+
+.dialog-title {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-text;
+}
+
+.dialog-body {
+    -fx-padding: 24px;
+    -fx-spacing: 16px;
+}
+
+.dialog-footer {
+    -fx-background-color: -app-surface-hover;
+    -fx-border-color:
+        -app-border transparent transparent transparent;
+}
+
+.dialog-error {
+    -fx-background-color: -app-danger-soft;
+    -fx-background-radius: 8px;
+    -fx-text-fill: -app-danger;
+    -fx-padding: 12px;
+    -fx-font-size: 12px;
+}
+
+.custom-dialog .scroll-pane {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.custom-dialog .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}

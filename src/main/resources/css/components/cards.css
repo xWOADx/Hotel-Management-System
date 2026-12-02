@@ -1,0 +1,57 @@
+.card {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 14px;
+    -fx-border-color: -app-border;
+    -fx-border-radius: 14px;
+    -fx-padding: 20px;
+    -fx-spacing: 12px;
+    -fx-effect: dropshadow(
+        gaussian, -app-shadow, 12, 0.05, 0, 3
+    );
+}
+
+.stat-card {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 14px;
+    -fx-border-color: -app-border;
+    -fx-border-radius: 14px;
+    -fx-padding: 20px;
+    -fx-spacing: 10px;
+}
+
+.stat-card:hover {
+    -fx-border-color: -app-primary;
+}
+
+.stat-value {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-text;
+}
+
+.stat-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-text-secondary;
+}
+
+.stat-icon-container {
+    -fx-background-color: -app-primary-soft;
+    -fx-background-radius: 12px;
+    -fx-padding: 12px;
+    -fx-alignment: center;
+}
+
+.chart-card {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 14px;
+    -fx-border-color: -app-border;
+    -fx-border-radius: 14px;
+    -fx-padding: 20px;
+}
+
+.empty-state {
+    -fx-alignment: center;
+    -fx-spacing: 12px;
+    -fx-padding: 40px;
+}

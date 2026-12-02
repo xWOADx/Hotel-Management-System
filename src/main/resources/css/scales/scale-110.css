@@ -1,0 +1,288 @@
+/* Typography overrides generated from the application stylesheets. */
+
+.data-table .column-header .label {
+    -fx-font-size: 13.2px;
+}
+
+.form-label {
+    -fx-font-size: 13.2px;
+}
+
+.form-error {
+    -fx-font-size: 12.1px;
+}
+
+.form-hint {
+    -fx-font-size: 12.1px;
+}
+
+.stat-value {
+    -fx-font-size: 33px;
+}
+
+.stat-label {
+    -fx-font-size: 13.2px;
+}
+
+.brand-title {
+    -fx-font-size: 26.4px;
+}
+
+.brand-subtitle {
+    -fx-font-size: 11px;
+}
+
+.navigation-heading {
+    -fx-font-size: 11px;
+}
+
+.navigation-button {
+    -fx-font-size: 14.3px;
+}
+
+.sidebar .brand-title {
+    -fx-font-size: 26.4px;
+}
+
+.sidebar .brand-subtitle {
+    -fx-font-size: 11px;
+}
+
+.sidebar .navigation-heading {
+    -fx-font-size: 12.1px;
+}
+
+.sidebar .navigation-button {
+    -fx-font-size: 15.4px;
+}
+
+.sidebar .sidebar-footer {
+    -fx-font-size: 12.1px;
+}
+
+.status-badge {
+    -fx-font-size: 12.1px;
+}
+
+.notification-title {
+    -fx-font-size: 15.4px;
+}
+
+.notification-message {
+    -fx-font-size: 13.2px;
+}
+
+.dialog-title {
+    -fx-font-size: 20.9px;
+}
+
+.dialog-error {
+    -fx-font-size: 13.2px;
+}
+
+.topbar-title {
+    -fx-font-size: 23.1px;
+}
+
+.brand-mark {
+    -fx-font-size: 27.5px;
+}
+
+.sidebar-footer-label {
+    -fx-font-size: 11px;
+}
+
+.splash-logo {
+    -fx-font-size: 48.4px;
+}
+
+.splash-title {
+    -fx-font-size: 46.2px;
+}
+
+.splash-subtitle {
+    -fx-font-size: 12.1px;
+}
+
+.splash-status {
+    -fx-font-size: 13.2px;
+}
+
+.splash-error {
+    -fx-font-size: 13.2px;
+}
+
+.splash-version {
+    -fx-font-size: 11px;
+}
+
+.summary-value {
+    -fx-font-size: 23.1px;
+}
+
+.axis {
+    -fx-tick-label-font-size: 12.1px;
+}
+
+.chart-title {
+    -fx-font-size: 14.3px;
+}
+
+.entity-scroll .tab-pane .tab-label {
+    -fx-font-size: 13.2px;
+}
+
+.hotel-rating {
+    -fx-font-size: 16.5px;
+}
+
+.guest-avatar {
+    -fx-font-size: 23.1px;
+}
+
+.guest-profile-value {
+    -fx-font-size: 15.4px;
+}
+
+.payment-revenue-value {
+    -fx-font-size: 35.2px;
+}
+
+.payment-count-value {
+    -fx-font-size: 35.2px;
+}
+
+.payment-detail-text {
+    -fx-font-size: 15.4px;
+}
+
+.employee-avatar-text {
+    -fx-font-size: 25.3px;
+}
+
+.employee-stat-value {
+    -fx-font-size: 33px;
+}
+
+.employee-detail-value {
+    -fx-font-size: 16.5px;
+}
+
+.employee-hotel-information {
+    -fx-font-size: 15.4px;
+}
+
+.settings-option-title {
+    -fx-font-size: 15.4px;
+}
+
+.settings-save-status {
+    -fx-font-size: 13.2px;
+}
+
+.settings-volume-value {
+    -fx-font-size: 17.6px;
+}
+
+.settings-information {
+    -fx-font-size: 14.3px;
+}
+
+.settings-about-brand {
+    -fx-font-size: 35.2px;
+}
+
+.page-title {
+    -fx-font-size: 30.8px;
+}
+
+.section-title {
+    -fx-font-size: 19.8px;
+}
+
+.card-title {
+    -fx-font-size: 16.5px;
+}
+
+.subtitle {
+    -fx-font-size: 14.3px;
+}
+
+.muted-text {
+    -fx-font-size: 13.2px;
+}
+
+.data-table .column-header .label {
+    -fx-font-size: 13.2px;
+}
+
+.empty-state-symbol {
+    -fx-font-size: 30.8px;
+}
+
+.empty-state-heading {
+    -fx-font-size: 17.6px;
+}
+
+.empty-state-description {
+    -fx-font-size: 14.3px;
+}
+
+.tooltip {
+    -fx-font-size: 13.2px;
+}
+
+.entity-scroll .tab-pane .tab-label {
+    -fx-font-size: 14.3px;
+}
+
+.root {
+    -fx-font-size: 14.3px;
+}
+
+.display-title {
+    -fx-font-size: 35.2px;
+}
+
+.page-title {
+    -fx-font-size: 29.7px;
+}
+
+.section-title {
+    -fx-font-size: 19.8px;
+}
+
+.card-title {
+    -fx-font-size: 16.5px;
+}
+
+.subtitle {
+    -fx-font-size: 14.3px;
+}
+
+.muted-text {
+    -fx-font-size: 13.2px;
+}
+
+.tooltip {
+    -fx-font-size: 13.2px;
+}
+
+.root {
+    -fx-font-size: 15.4px;
+}
+
+.button,
+.text-field,
+.password-field,
+.combo-box,
+.date-picker,
+.check-box,
+.radio-button,
+.table-view {
+    -fx-font-size: 15.4px;
+}
+
+.table-view .column-header .label {
+    -fx-font-size: 14.3px;
+}

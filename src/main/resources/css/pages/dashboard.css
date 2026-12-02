@@ -1,0 +1,145 @@
+.dashboard-scroll {
+    -fx-background-color: -app-background;
+    -fx-border-color: transparent;
+}
+
+.dashboard-scroll > .viewport {
+    -fx-background-color: -app-background;
+}
+
+/* Supplementary statistics */
+
+.dashboard-summary {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 12px;
+    -fx-border-color: -app-border;
+    -fx-border-radius: 12px;
+    -fx-padding: 20px 24px;
+    -fx-alignment: center-left;
+}
+
+.summary-value {
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-text;
+}
+
+/* Chart styling */
+
+.chart {
+    -fx-background-color: transparent;
+    -fx-padding: 8px;
+}
+
+.chart-content {
+    -fx-padding: 10px;
+}
+
+.chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+.chart-horizontal-grid-lines {
+    -fx-stroke: -app-border;
+    -fx-stroke-dash-array: 4 4;
+}
+
+.chart-vertical-grid-lines {
+    -fx-stroke: transparent;
+}
+
+.chart-horizontal-zero-line,
+.chart-vertical-zero-line {
+    -fx-stroke: -app-border;
+}
+
+.chart-legend {
+    -fx-background-color: transparent;
+    -fx-padding: 12px;
+}
+
+.chart-legend-item {
+    -fx-text-fill: -app-text-secondary;
+}
+
+.axis {
+    -fx-tick-label-fill: -app-text-secondary;
+    -fx-tick-label-font-size: 11px;
+}
+
+.axis-tick-mark,
+.axis-minor-tick-mark {
+    -fx-stroke: -app-border;
+}
+
+.chart-title {
+    -fx-text-fill: -app-text-secondary;
+    -fx-font-size: 13px;
+}
+
+/* Revenue chart */
+
+.revenue-chart .chart-bar {
+    -fx-bar-fill: -app-primary;
+    -fx-background-radius: 5px 5px 0 0;
+    -fx-background-insets: 0;
+}
+
+.revenue-chart .chart-bar:hover {
+    -fx-bar-fill: -app-primary-hover;
+}
+
+/* Reservation distribution */
+
+.reservation-chart .chart-pie {
+    -fx-border-color: -app-surface;
+    -fx-border-width: 2px;
+}
+
+.reservation-chart .reservation-confirmed {
+    -fx-pie-color: -app-info;
+}
+
+.reservation-chart .reservation-checked_in {
+    -fx-pie-color: -app-success;
+}
+
+.reservation-chart .reservation-completed {
+    -fx-pie-color: -app-text-muted;
+}
+
+.reservation-chart .reservation-cancelled {
+    -fx-pie-color: -app-danger;
+}
+
+/* Progress indicators */
+
+.dashboard-progress {
+    -fx-pref-height: 8px;
+    -fx-max-height: 8px;
+}
+
+.dashboard-progress .track {
+    -fx-background-color: -app-border;
+    -fx-background-radius: 10px;
+    -fx-background-insets: 0;
+}
+
+.dashboard-progress .bar {
+    -fx-background-color: -app-primary;
+    -fx-background-radius: 10px;
+    -fx-background-insets: 0;
+    -fx-padding: 4px;
+}
+
+.progress-success .bar {
+    -fx-background-color: -app-success;
+}
+
+.progress-warning .bar {
+    -fx-background-color: -app-warning;
+}
+
+.progress-danger .bar {
+    -fx-background-color: -app-danger;
+}
