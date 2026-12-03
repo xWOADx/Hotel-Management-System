@@ -21,8 +21,7 @@ public class HotelRepository {
      * @return the generated hotel ID
      * @throws DatabaseException if the insertion fails
      */
-    public int insert(Hotel hotel) {
-
+    public int insert (Hotel hotel) {
         String sql = """
                 INSERT INTO hotel
                 (Name, Country, Region, City, Street, StarRating)
@@ -30,8 +29,7 @@ public class HotelRepository {
                 """;
 
         try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(
-                     sql, Statement.RETURN_GENERATED_KEYS)) {
+             PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             statement.setString(1, hotel.name());
             statement.setString(2, hotel.country());
@@ -44,9 +42,8 @@ public class HotelRepository {
 
             try (ResultSet rs = statement.getGeneratedKeys()) {
 
-                if (rs.next()) {
+                if (rs.next())
                     return rs.getInt(1);
-                }
 
                 throw new SQLException("Hotel ID was not generated.");
             }
