@@ -13,7 +13,6 @@ import java.util.Optional;
  * Provides database access operations for room types.
  */
 public class RoomTypeRepository {
-
     /**
      * Inserts a new room type into the database.
      *
@@ -21,8 +20,7 @@ public class RoomTypeRepository {
      * @return the generated room type ID
      * @throws DatabaseException if the insertion fails
      */
-    public int insert(RoomType roomType) {
-
+    public int insert (RoomType roomType)  {
         String sql = """
                 INSERT INTO room_type
                 (HotelID, TypeName, Description, MaxOccupancy, BasePrice)
@@ -56,117 +54,13 @@ public class RoomTypeRepository {
     }
 
     /**
-     * Retrieves a room type by its unique identifier.
-     *
-     * @param roomTypeId the room type identifier
-     * @return the matching room type, if present
-     * @throws DatabaseException if the retrieval fails
-     */
-    public Optional<RoomType> findById(int roomTypeId) {
-
-        String sql = """
-                SELECT *
-                FROM room_type
-                WHERE RoomTypeID = ?
-                """;
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setInt(1, roomTypeId);
-
-            try (ResultSet rs = statement.executeQuery()) {
-
-                if (rs.next()) {
-                    return Optional.of(mapRow(rs));
-                }
-
-                return Optional.empty();
-            }
-
-        } catch (SQLException e) {
-            throw new DatabaseException("Failed to retrieve room type.", e);
-        }
-    }
-
-    /**
-     * Retrieves all room types from the database.
-     *
-     * @return a list of all room types
-     * @throws DatabaseException if the retrieval fails
-     */
-    public List<RoomType> findAll() {
-
-        String sql = """
-                SELECT *
-                FROM room_type
-                ORDER BY RoomTypeID
-                """;
-
-        List<RoomType> roomTypes = new ArrayList<>();
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet rs = statement.executeQuery()) {
-
-            while (rs.next()) {
-                roomTypes.add(mapRow(rs));
-            }
-
-            return roomTypes;
-
-        } catch (SQLException e) {
-            throw new DatabaseException("Failed to retrieve room types.", e);
-        }
-    }
-
-    /**
-     * Retrieves all room types associated with a hotel.
-     *
-     * @param hotelId the hotel identifier
-     * @return all room types belonging to the hotel
-     * @throws DatabaseException if the retrieval fails
-     */
-    public List<RoomType> findByHotelId(int hotelId) {
-
-        String sql = """
-                SELECT *
-                FROM room_type
-                WHERE HotelID = ?
-                ORDER BY RoomTypeID
-                """;
-
-        List<RoomType> roomTypes = new ArrayList<>();
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setInt(1, hotelId);
-
-            try (ResultSet rs = statement.executeQuery()) {
-
-                while (rs.next()) {
-                    roomTypes.add(mapRow(rs));
-                }
-
-                return roomTypes;
-            }
-
-        } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to retrieve room types for hotel.", e);
-        }
-    }
-
-    /**
      * Updates an existing room type.
      *
      * @param roomType the updated room type information
      * @return true if a record is affected
      * @throws DatabaseException if the update fails
      */
-    public boolean update(RoomType roomType) {
-
+    public boolean update (RoomType roomType) {
         String sql = """
                 UPDATE room_type
                 SET HotelID = ?,
@@ -201,8 +95,7 @@ public class RoomTypeRepository {
      * @return true if the room type is deleted
      * @throws DatabaseException if the deletion fails
      */
-    public boolean delete(int roomTypeId) {
-
+    public boolean delete (int roomTypeId) {
         String sql = """
                 DELETE FROM room_type
                 WHERE RoomTypeID = ?
@@ -221,6 +114,106 @@ public class RoomTypeRepository {
     }
 
     /**
+     * Retrieves a room type by its unique identifier.
+     *
+     * @param roomTypeId the room type identifier
+     * @return the matching room type, if present
+     * @throws DatabaseException if the retrieval fails
+     */
+    public Optional<RoomType> findById (int roomTypeId) {
+        String sql = """
+                SELECT *
+                FROM room_type
+                WHERE RoomTypeID = ?
+                """;
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, roomTypeId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+
+                if (rs.next()) {
+                    return Optional.of(mapRow(rs));
+                }
+
+                return Optional.empty();
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to retrieve room type.", e);
+        }
+    }
+
+    /**
+     * Retrieves all room types from the database.
+     *
+     * @return a list of all room types
+     * @throws DatabaseException if the retrieval fails
+     */
+    public List<RoomType> findAll () {
+        String sql = """
+                SELECT *
+                FROM room_type
+                ORDER BY RoomTypeID
+                """;
+
+        List<RoomType> roomTypes = new ArrayList<>();
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet rs = statement.executeQuery()) {
+
+            while (rs.next()) {
+                roomTypes.add(mapRow(rs));
+            }
+
+            return roomTypes;
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to retrieve room types.", e);
+        }
+    }
+
+    /**
+     * Retrieves all room types associated with a hotel.
+     *
+     * @param hotelId the hotel identifier
+     * @return all room types belonging to the hotel
+     * @throws DatabaseException if the retrieval fails
+     */
+    public List<RoomType> findByHotelId (int hotelId) {
+        String sql = """
+                SELECT *
+                FROM room_type
+                WHERE HotelID = ?
+                ORDER BY RoomTypeID
+                """;
+
+        List<RoomType> roomTypes = new ArrayList<>();
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, hotelId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+
+                while (rs.next()) {
+                    roomTypes.add(mapRow(rs));
+                }
+
+                return roomTypes;
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException(
+                    "Failed to retrieve room types for hotel.", e);
+        }
+    }
+
+    /**
      * Searches room types using optional hotel and name filters.
      *
      * @param hotelId the hotel identifier, or null to ignore the filter
@@ -228,8 +221,7 @@ public class RoomTypeRepository {
      * @return a list of matching room types
      * @throws DatabaseException if the search fails
      */
-    public List<RoomType> search(Integer hotelId, String typeName) {
-
+    public List<RoomType> search (Integer hotelId, String typeName) {
         String sql = """
                 SELECT *
                 FROM room_type
@@ -268,15 +260,7 @@ public class RoomTypeRepository {
      * @return the mapped room type record
      * @throws SQLException if a column cannot be retrieved
      */
-    private RoomType mapRow(ResultSet rs) throws SQLException {
-
-        return new RoomType(
-                rs.getInt("RoomTypeID"),
-                rs.getInt("HotelID"),
-                rs.getString("TypeName"),
-                rs.getString("Description"),
-                rs.getInt("MaxOccupancy"),
-                rs.getBigDecimal("BasePrice")
-        );
+    private RoomType mapRow (ResultSet rs) throws SQLException {
+        return new RoomType(rs.getInt("RoomTypeID"), rs.getInt("HotelID"), rs.getString("TypeName"), rs.getString("Description"), rs.getInt("MaxOccupancy"), rs.getBigDecimal("BasePrice"));
     }
 }

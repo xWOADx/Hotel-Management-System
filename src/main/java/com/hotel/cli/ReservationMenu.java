@@ -33,11 +33,7 @@ public final class ReservationMenu {
      * @param roomService the room management service
      * @param input the shared console input handler
      */
-    public ReservationMenu(
-            ReservationService reservationService,
-            RoomService roomService,
-            ConsoleInput input) {
-
+    public ReservationMenu (ReservationService reservationService, RoomService roomService, ConsoleInput input) {
         this.reservationService = reservationService;
         this.roomService = roomService;
         this.input = input;
@@ -47,8 +43,7 @@ public final class ReservationMenu {
      * Displays the reservation management menu and processes
      * user selections until the user returns.
      */
-    public void show() {
-
+    public void show () {
         while (true) {
 
             ConsoleOutput.header("RESERVATION MANAGEMENT");
@@ -100,8 +95,7 @@ public final class ReservationMenu {
      * Reads reservation information, displays available rooms
      * and creates a reservation with its room assignments.
      */
-    private void createReservation() {
-
+    private void createReservation () {
         ConsoleOutput.header("CREATE RESERVATION");
 
         Reservation reservation = readReservation(null);
@@ -136,8 +130,7 @@ public final class ReservationMenu {
     /**
      * Displays all registered reservations.
      */
-    private void displayAllReservations() {
-
+    private void displayAllReservations () {
         ConsoleOutput.header("ALL RESERVATIONS");
 
         ConsoleOutput.printList(
@@ -148,18 +141,14 @@ public final class ReservationMenu {
      * Displays a reservation and all associated information,
      * including joined details and total accommodation cost.
      */
-    private void displayReservationDetails() {
-
+    private void displayReservationDetails () {
         ConsoleOutput.header("RESERVATION DETAILS");
 
-        int reservationId =
-                input.readInt("Reservation ID");
+        int reservationId = input.readInt("Reservation ID");
 
-        Optional<Reservation> result =
-                reservationService.findById(reservationId);
+        Optional<Reservation> result = reservationService.findById(reservationId);
 
         if (result.isEmpty()) {
-
             ConsoleOutput.info("Reservation not found.");
             return;
         }
@@ -227,8 +216,7 @@ public final class ReservationMenu {
     /**
      * Reads updated information for an existing reservation.
      */
-    private void updateReservation() {
-
+    private void updateReservation () {
         ConsoleOutput.header("UPDATE RESERVATION");
 
         int reservationId =
@@ -259,18 +247,14 @@ public final class ReservationMenu {
     /**
      * Deletes a reservation after user confirmation.
      */
-    private void deleteReservation() {
-
+    private void deleteReservation () {
         ConsoleOutput.header("DELETE RESERVATION");
 
-        int reservationId =
-                input.readInt("Reservation ID");
+        int reservationId = input.readInt("Reservation ID");
 
         if (input.confirm("Delete this reservation?")) {
 
-            ConsoleOutput.printResult(
-                    reservationService.delete(reservationId),
-                    "Reservation deleted successfully.");
+            ConsoleOutput.printResult(reservationService.delete(reservationId), "Reservation deleted successfully.");
 
         } else {
 
@@ -282,43 +266,27 @@ public final class ReservationMenu {
      * Searches for reservations using optional hotel,
      * guest, status and date filters.
      */
-    private void searchReservations() {
-
+    private void searchReservations () {
         ConsoleOutput.header("SEARCH RESERVATIONS");
 
-        Integer hotelId =
-                input.readOptionalInt("Hotel ID");
+        Integer hotelId = input.readOptionalInt("Hotel ID");
 
-        Integer guestId =
-                input.readOptionalInt("Guest ID");
+        Integer guestId = input.readOptionalInt("Guest ID");
 
-        ReservationStatus status =
-                input.readOptionalEnum(
-                        "Reservation status",
-                        ReservationStatus.class);
+        ReservationStatus status = input.readOptionalEnum("Reservation status", ReservationStatus.class);
 
-        LocalDate fromDate =
-                input.readOptionalDate("From date");
+        LocalDate fromDate = input.readOptionalDate("From date");
 
-        LocalDate toDate =
-                input.readOptionalDate("To date");
+        LocalDate toDate = input.readOptionalDate("To date");
 
-        ConsoleOutput.printList(
-                reservationService.search(
-                        hotelId,
-                        guestId,
-                        status,
-                        fromDate,
-                        toDate
-                )
+        ConsoleOutput.printList(reservationService.search(hotelId, guestId, status, fromDate, toDate)
         );
     }
 
     /**
      * Cancels an existing reservation after confirmation.
      */
-    private void cancelReservation() {
-
+    private void cancelReservation () {
         ConsoleOutput.header("CANCEL RESERVATION");
 
         int reservationId =
@@ -340,24 +308,17 @@ public final class ReservationMenu {
      * Displays the room assignment management submenu
      * for a selected reservation.
      */
-    private void manageAssignedRooms() {
+    private void manageAssignedRooms () {
+        int reservationId = input.readInt("Reservation ID");
 
-        int reservationId =
-                input.readInt("Reservation ID");
-
-        if (reservationService
-                .findById(reservationId).isEmpty()) {
-
+        if (reservationService.findById(reservationId).isEmpty()) {
             ConsoleOutput.info("Reservation not found.");
             return;
         }
 
         while (true) {
 
-            ConsoleOutput.header(
-                    "ROOM ASSIGNMENTS - RESERVATION "
-                            + reservationId);
-
+            ConsoleOutput.header("ROOM ASSIGNMENTS - RESERVATION " + reservationId);
             System.out.println("""
                     1. Display assigned rooms
                     2. Add room assignment
@@ -398,7 +359,7 @@ public final class ReservationMenu {
      *
      * @param reservationId the reservation ID
      */
-    private void displayAssignedRooms(int reservationId) {
+    private void displayAssignedRooms (int reservationId) {
 
         ConsoleOutput.header("ASSIGNED ROOMS");
 
@@ -417,22 +378,16 @@ public final class ReservationMenu {
      *
      * @param reservationId the reservation ID
      */
-    private void addRoom(int reservationId) {
+    private void addRoom (int reservationId) {
 
-        Reservation reservation =
-                reservationService.findById(reservationId)
-                        .orElseThrow(() ->
-                                new ValidationException(
-                                        "Reservation does not exist."));
+        Reservation reservation = reservationService.findById(reservationId).orElseThrow(() -> new ValidationException("Reservation does not exist."));
 
         displayAvailableRooms(reservation);
 
         ReservationRoom assignment =
                 readAssignment(reservationId);
 
-        ConsoleOutput.printResult(
-                reservationService.addRoom(assignment),
-                "Room assigned successfully.");
+        ConsoleOutput.printResult(reservationService.addRoom(assignment), "Room assigned successfully.");
     }
 
     /**
@@ -440,7 +395,7 @@ public final class ReservationMenu {
      *
      * @param reservationId the reservation ID
      */
-    private void updateRoom(int reservationId) {
+    private void updateRoom (int reservationId) {
 
         displayAssignedRooms(reservationId);
 
@@ -465,7 +420,7 @@ public final class ReservationMenu {
      *
      * @param reservationId the reservation ID
      */
-    private void removeRoom(int reservationId) {
+    private void removeRoom (int reservationId) {
 
         displayAssignedRooms(reservationId);
 
@@ -491,17 +446,10 @@ public final class ReservationMenu {
      *
      * @param reservation the reservation information
      */
-    private void displayAvailableRooms(
-            Reservation reservation) {
+    private void displayAvailableRooms (Reservation reservation) {
 
         ConsoleOutput.header("AVAILABLE ROOMS");
-
-        ConsoleOutput.printList(
-                roomService.findAvailableRooms(
-                        reservation.hotelId(),
-                        reservation.checkInDate(),
-                        reservation.checkOutDate()
-                )
+        ConsoleOutput.printList(roomService.findAvailableRooms(reservation.hotelId(), reservation.checkInDate(), reservation.checkOutDate())
         );
     }
 
@@ -513,11 +461,9 @@ public final class ReservationMenu {
      *                 when creating a new reservation
      * @return the reservation containing the entered information
      */
-    private Reservation readReservation(
-            Reservation existing) {
+    private Reservation readReservation (Reservation existing) {
 
-        int reservationId =
-                existing == null ? 0 : existing.reservationId();
+        int reservationId = existing == null ? 0 : existing.reservationId();
 
         int hotelId;
 
@@ -584,8 +530,7 @@ public final class ReservationMenu {
      *                      for a new reservation
      * @return the room assignment containing the entered values
      */
-    private ReservationRoom readAssignment(
-            int reservationId) {
+    private ReservationRoom readAssignment(int reservationId) {
 
         int roomId = input.readInt("Room ID");
 

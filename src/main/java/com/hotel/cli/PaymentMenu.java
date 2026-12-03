@@ -25,10 +25,7 @@ public final class PaymentMenu {
      * @param paymentService the payment management service
      * @param input the shared console input handler
      */
-    public PaymentMenu(
-            PaymentService paymentService,
-            ConsoleInput input) {
-
+    public PaymentMenu(PaymentService paymentService, ConsoleInput input) {
         this.paymentService = paymentService;
         this.input = input;
     }
@@ -37,8 +34,7 @@ public final class PaymentMenu {
      * Displays the payment management menu and processes
      * user selections until the user returns.
      */
-    public void show() {
-
+    public void show () {
         while (true) {
 
             ConsoleOutput.header("PAYMENT MANAGEMENT");
@@ -85,8 +81,7 @@ public final class PaymentMenu {
     /**
      * Reads payment information and records a new payment.
      */
-    private void createPayment() {
-
+    private void createPayment () {
         ConsoleOutput.header("RECORD PAYMENT");
 
         Payment payment = readPayment(null);
@@ -101,10 +96,8 @@ public final class PaymentMenu {
     /**
      * Displays all recorded payments.
      */
-    private void displayAllPayments() {
-
+    private void displayAllPayments () {
         ConsoleOutput.header("ALL PAYMENTS");
-
         ConsoleOutput.printList(
                 paymentService.findAll());
     }
@@ -112,8 +105,7 @@ public final class PaymentMenu {
     /**
      * Displays a payment and its associated reservation.
      */
-    private void displayPaymentDetails() {
-
+    private void displayPaymentDetails () {
         ConsoleOutput.header("PAYMENT DETAILS");
 
         int paymentId = input.readInt("Payment ID");
@@ -140,8 +132,7 @@ public final class PaymentMenu {
     /**
      * Reads updated information for an existing payment.
      */
-    private void updatePayment() {
-
+    private void updatePayment () {
         ConsoleOutput.header("UPDATE PAYMENT");
 
         int paymentId = input.readInt("Payment ID");
@@ -169,8 +160,7 @@ public final class PaymentMenu {
     /**
      * Deletes an existing payment record after confirmation.
      */
-    private void deletePayment() {
-
+    private void deletePayment () {
         ConsoleOutput.header("DELETE PAYMENT");
 
         int paymentId = input.readInt("Payment ID");
@@ -190,8 +180,7 @@ public final class PaymentMenu {
     /**
      * Searches for a payment using its associated reservation ID.
      */
-    private void findPaymentByReservation() {
-
+    private void findPaymentByReservation () {
         ConsoleOutput.header("FIND PAYMENT BY RESERVATION");
 
         int reservationId =
@@ -218,10 +207,8 @@ public final class PaymentMenu {
      * @param existing the existing payment, or null for creation
      * @return the payment containing the entered information
      */
-    private Payment readPayment(Payment existing) {
-
-        int paymentId =
-                existing == null ? 0 : existing.paymentId();
+    private Payment readPayment (Payment existing) {
+        int paymentId = existing == null ? 0 : existing.paymentId();
 
         int reservationId;
 

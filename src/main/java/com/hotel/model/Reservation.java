@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 
-public record Reservation(
+public record Reservation (
         int reservationId,
         int guestId,
         LocalDate checkInDate,
@@ -15,9 +15,7 @@ public record Reservation(
         int numOfAdults,
         int numOfChildren
 ) {
-    public long numberOfNights() {
-        return ChronoUnit.DAYS.between(
-                checkInDate, checkOutDate
-        );
+    public long numberOfNights () {
+        return ChronoUnit.DAYS.between(checkInDate, checkOutDate);
     }
 }

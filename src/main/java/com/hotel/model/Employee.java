@@ -1,6 +1,6 @@
 package com.hotel.model;
 
-public record Employee(
+public record Employee (
         int employeeId,
         int hotelId,
         String firstName,
@@ -9,5 +9,4 @@ public record Employee(
         String phoneNumber,
         String idNumber,
         String email
-) {
-}
+) {}

@@ -24,10 +24,7 @@ public final class RoomTypeMenu {
      * @param roomTypeService the room type management service
      * @param input the shared console input handler
      */
-    public RoomTypeMenu(
-            RoomTypeService roomTypeService,
-            ConsoleInput input) {
-
+    public RoomTypeMenu (RoomTypeService roomTypeService, ConsoleInput input) {
         this.roomTypeService = roomTypeService;
         this.input = input;
     }
@@ -36,8 +33,7 @@ public final class RoomTypeMenu {
      * Displays the room type management menu and
      * processes user selections until the user returns.
      */
-    public void show() {
-
+    public void show () {
         while (true) {
 
             ConsoleOutput.header("ROOM TYPE MANAGEMENT");
@@ -85,8 +81,7 @@ public final class RoomTypeMenu {
      * Reads room type information and creates
      * a new room type.
      */
-    private void createRoomType() {
-
+    private void createRoomType () {
         ConsoleOutput.header("ADD ROOM TYPE");
 
         RoomType roomType = readRoomType(0);
@@ -102,8 +97,7 @@ public final class RoomTypeMenu {
     /**
      * Displays all registered room types.
      */
-    private void displayAllRoomTypes() {
-
+    private void displayAllRoomTypes () {
         ConsoleOutput.header("ALL ROOM TYPES");
 
         ConsoleOutput.printList(
@@ -114,8 +108,7 @@ public final class RoomTypeMenu {
      * Displays a room type, its associated hotel
      * and all rooms belonging to it.
      */
-    private void displayRoomTypeDetails() {
-
+    private void displayRoomTypeDetails () {
         ConsoleOutput.header("ROOM TYPE DETAILS");
 
         int roomTypeId = input.readInt("Room type ID");
@@ -147,7 +140,7 @@ public final class RoomTypeMenu {
     /**
      * Reads updated information for an existing room type.
      */
-    private void updateRoomType() {
+    private void updateRoomType () {
 
         ConsoleOutput.header("UPDATE ROOM TYPE");
 
@@ -176,8 +169,7 @@ public final class RoomTypeMenu {
     /**
      * Deletes an existing room type after confirmation.
      */
-    private void deleteRoomType() {
-
+    private void deleteRoomType () {
         ConsoleOutput.header("DELETE ROOM TYPE");
 
         int roomTypeId = input.readInt("Room type ID");
@@ -198,8 +190,7 @@ public final class RoomTypeMenu {
      * Searches for room types using optional
      * hotel ID and type name filters.
      */
-    private void searchRoomTypes() {
-
+    private void searchRoomTypes () {
         ConsoleOutput.header("SEARCH ROOM TYPES");
 
         Integer hotelId =
@@ -219,8 +210,7 @@ public final class RoomTypeMenu {
      *                   or zero for creation
      * @return the room type containing the entered information
      */
-    private RoomType readRoomType(int roomTypeId) {
-
+    private RoomType readRoomType (int roomTypeId) {
         int hotelId = input.readInt("Hotel ID");
 
         String typeName = input.readString("Type name");

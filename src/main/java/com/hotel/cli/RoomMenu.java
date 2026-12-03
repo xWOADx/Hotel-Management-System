@@ -25,10 +25,7 @@ public final class RoomMenu {
      * @param roomService the room management service
      * @param input the shared console input handler
      */
-    public RoomMenu(
-            RoomService roomService,
-            ConsoleInput input) {
-
+    public RoomMenu (RoomService roomService, ConsoleInput input) {
         this.roomService = roomService;
         this.input = input;
     }
@@ -37,8 +34,7 @@ public final class RoomMenu {
      * Displays the room management menu and processes
      * user selections until the user returns.
      */
-    public void show() {
-
+    public void show () {
         while (true) {
 
             ConsoleOutput.header("ROOM MANAGEMENT");
@@ -87,8 +83,7 @@ public final class RoomMenu {
     /**
      * Reads room information and creates a new room.
      */
-    private void createRoom() {
-
+    private void createRoom () {
         ConsoleOutput.header("ADD ROOM");
 
         Room room = readRoom(0);
@@ -102,8 +97,7 @@ public final class RoomMenu {
     /**
      * Displays all registered rooms.
      */
-    private void displayAllRooms() {
-
+    private void displayAllRooms () {
         ConsoleOutput.header("ALL ROOMS");
 
         ConsoleOutput.printList(
@@ -114,8 +108,7 @@ public final class RoomMenu {
      * Displays a room's information, associated hotel,
      * room type, reservations and assignment records.
      */
-    private void displayRoomDetails() {
-
+    private void displayRoomDetails () {
         ConsoleOutput.header("ROOM DETAILS");
 
         int roomId = input.readInt("Room ID");
@@ -157,8 +150,7 @@ public final class RoomMenu {
     /**
      * Reads updated information for an existing room.
      */
-    private void updateRoom() {
-
+    private void updateRoom () {
         ConsoleOutput.header("UPDATE ROOM");
 
         int roomId = input.readInt("Room ID");
@@ -186,8 +178,7 @@ public final class RoomMenu {
     /**
      * Deletes an existing room after user confirmation.
      */
-    private void deleteRoom() {
-
+    private void deleteRoom () {
         ConsoleOutput.header("DELETE ROOM");
 
         int roomId = input.readInt("Room ID");
@@ -208,31 +199,20 @@ public final class RoomMenu {
      * Searches for rooms using optional hotel ID,
      * room number, room type and operational status filters.
      */
-    private void searchRooms() {
-
+    private void searchRooms () {
         ConsoleOutput.header("SEARCH ROOMS");
 
-        Integer hotelId =
-                input.readOptionalInt("Hotel ID");
+        Integer hotelId = input.readOptionalInt("Hotel ID");
 
-        String roomNumber = input.readString(
-                "Room number (Enter to skip)");
+        String roomNumber = input.readString("Room number (Enter to skip)");
 
-        Integer roomTypeId =
-                input.readOptionalInt("Room type ID");
+        Integer roomTypeId = input.readOptionalInt("Room type ID");
 
-        OperationalStatus status =
-                input.readOptionalEnum(
+        OperationalStatus status = input.readOptionalEnum(
                         "Operational status",
                         OperationalStatus.class);
 
-        ConsoleOutput.printList(
-                roomService.search(
-                        hotelId,
-                        roomNumber,
-                        roomTypeId,
-                        status
-                )
+        ConsoleOutput.printList(roomService.search(hotelId, roomNumber, roomTypeId, status)
         );
     }
 
@@ -240,26 +220,18 @@ public final class RoomMenu {
      * Retrieves available operational rooms in a hotel
      * during the requested reservation period.
      */
-    private void findAvailableRooms() {
-
+    private void findAvailableRooms () {
         ConsoleOutput.header("FIND AVAILABLE ROOMS");
 
         int hotelId = input.readInt("Hotel ID");
 
-        LocalDate checkInDate =
-                input.readDate("Check-in date");
+        LocalDate checkInDate = input.readDate("Check-in date");
 
-        LocalDate checkOutDate =
-                input.readDate("Check-out date");
+        LocalDate checkOutDate = input.readDate("Check-out date");
 
         ConsoleOutput.header("AVAILABLE ROOMS");
 
-        ConsoleOutput.printList(
-                roomService.findAvailableRooms(
-                        hotelId,
-                        checkInDate,
-                        checkOutDate
-                )
+        ConsoleOutput.printList(roomService.findAvailableRooms(hotelId, checkInDate, checkOutDate)
         );
     }
 
@@ -269,7 +241,7 @@ public final class RoomMenu {
      * @param roomId the existing room ID, or zero for creation
      * @return the room containing the entered information
      */
-    private Room readRoom(int roomId) {
+    private Room readRoom (int roomId) {
 
         int hotelId = input.readInt("Hotel ID");
 
@@ -279,17 +251,9 @@ public final class RoomMenu {
 
         int roomTypeId = input.readInt("Room type ID");
 
-        OperationalStatus status = input.readEnum(
-                "Operational status",
-                OperationalStatus.class);
+        OperationalStatus status = input.readEnum("Operational status", OperationalStatus.class);
 
-        return new Room(
-                roomId,
-                hotelId,
-                roomNumber,
-                floor,
-                roomTypeId,
-                status
+        return new Room(roomId, hotelId, roomNumber, floor, roomTypeId, status
         );
     }
 }

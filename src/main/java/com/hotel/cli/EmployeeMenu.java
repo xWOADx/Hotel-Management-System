@@ -22,10 +22,7 @@ public final class EmployeeMenu {
      * @param employeeService the employee management service
      * @param input the shared console input handler
      */
-    public EmployeeMenu(
-            EmployeeService employeeService,
-            ConsoleInput input) {
-
+    public EmployeeMenu (EmployeeService employeeService, ConsoleInput input) {
         this.employeeService = employeeService;
         this.input = input;
     }
@@ -34,8 +31,7 @@ public final class EmployeeMenu {
      * Displays the employee management menu and processes
      * user selections until the user returns.
      */
-    public void show() {
-
+    public void show () {
         while (true) {
 
             ConsoleOutput.header("EMPLOYEE MANAGEMENT");
@@ -82,8 +78,7 @@ public final class EmployeeMenu {
     /**
      * Reads employee information and registers a new employee.
      */
-    private void createEmployee() {
-
+    private void createEmployee () {
         ConsoleOutput.header("REGISTER EMPLOYEE");
 
         Employee employee = readEmployee(0);
@@ -98,8 +93,7 @@ public final class EmployeeMenu {
     /**
      * Displays all registered employees.
      */
-    private void displayAllEmployees() {
-
+    private void displayAllEmployees () {
         ConsoleOutput.header("ALL EMPLOYEES");
 
         ConsoleOutput.printList(
@@ -109,8 +103,7 @@ public final class EmployeeMenu {
     /**
      * Displays an employee's information and associated hotel.
      */
-    private void displayEmployeeDetails() {
-
+    private void displayEmployeeDetails () {
         ConsoleOutput.header("EMPLOYEE DETAILS");
 
         int employeeId = input.readInt("Employee ID");
@@ -137,8 +130,7 @@ public final class EmployeeMenu {
     /**
      * Reads updated information for an existing employee.
      */
-    private void updateEmployee() {
-
+    private void updateEmployee () {
         ConsoleOutput.header("UPDATE EMPLOYEE");
 
         int employeeId = input.readInt("Employee ID");
@@ -166,8 +158,7 @@ public final class EmployeeMenu {
     /**
      * Deletes an existing employee after user confirmation.
      */
-    private void deleteEmployee() {
-
+    private void deleteEmployee () {
         ConsoleOutput.header("DELETE EMPLOYEE");
 
         int employeeId = input.readInt("Employee ID");
@@ -188,8 +179,7 @@ public final class EmployeeMenu {
      * Searches for employees using optional hotel ID,
      * employee name and identification number filters.
      */
-    private void searchEmployees() {
-
+    private void searchEmployees () {
         ConsoleOutput.header("SEARCH EMPLOYEES");
 
         Integer hotelId =
@@ -217,8 +207,7 @@ public final class EmployeeMenu {
      *                   or zero for creation
      * @return the employee containing the entered information
      */
-    private Employee readEmployee(int employeeId) {
-
+    private Employee readEmployee (int employeeId) {
         int hotelId = input.readInt("Hotel ID");
 
         String firstName = input.readString("First name");

@@ -13,7 +13,6 @@ import java.util.Optional;
  * Provides database access operations for employees.
  */
 public class EmployeeRepository {
-
     /**
      * Inserts a new employee into the database.
      *
@@ -21,8 +20,7 @@ public class EmployeeRepository {
      * @return the generated employee ID
      * @throws DatabaseException if the insertion fails
      */
-    public int insert(Employee employee) {
-
+    public int insert (Employee employee) {
         String sql = """
                 INSERT INTO employee
                 (HotelID, FirstName, LastName, JobTitle,
@@ -50,118 +48,12 @@ public class EmployeeRepository {
                     return rs.getInt(1);
                 }
 
-                throw new SQLException(
-                        "Employee ID was not generated.");
+                throw new SQLException("Employee ID was not generated.");
             }
 
         } catch (SQLException e) {
             throw new DatabaseException(
                     "Failed to insert employee.", e);
-        }
-    }
-
-    /**
-     * Retrieves an employee by their unique identifier.
-     *
-     * @param employeeId the employee identifier
-     * @return the matching employee, if present
-     * @throws DatabaseException if the retrieval fails
-     */
-    public Optional<Employee> findById(int employeeId) {
-
-        String sql = """
-                SELECT *
-                FROM employee
-                WHERE EmployeeID = ?
-                """;
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setInt(1, employeeId);
-
-            try (ResultSet rs = statement.executeQuery()) {
-
-                if (rs.next()) {
-                    return Optional.of(mapRow(rs));
-                }
-
-                return Optional.empty();
-            }
-
-        } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to retrieve employee.", e);
-        }
-    }
-
-    /**
-     * Retrieves all employees from the database.
-     *
-     * @return a list of all employees
-     * @throws DatabaseException if the retrieval fails
-     */
-    public List<Employee> findAll() {
-
-        String sql = """
-                SELECT *
-                FROM employee
-                ORDER BY EmployeeID
-                """;
-
-        List<Employee> employees = new ArrayList<>();
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet rs = statement.executeQuery()) {
-
-            while (rs.next()) {
-                employees.add(mapRow(rs));
-            }
-
-            return employees;
-
-        } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to retrieve employees.", e);
-        }
-    }
-
-    /**
-     * Retrieves all employees associated with a hotel.
-     *
-     * @param hotelId the hotel identifier
-     * @return all employees belonging to the hotel
-     * @throws DatabaseException if the retrieval fails
-     */
-    public List<Employee> findByHotelId(int hotelId) {
-
-        String sql = """
-                SELECT *
-                FROM employee
-                WHERE HotelID = ?
-                ORDER BY EmployeeID
-                """;
-
-        List<Employee> employees = new ArrayList<>();
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setInt(1, hotelId);
-
-            try (ResultSet rs = statement.executeQuery()) {
-
-                while (rs.next()) {
-                    employees.add(mapRow(rs));
-                }
-
-                return employees;
-            }
-
-        } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to retrieve employees for hotel.", e);
         }
     }
 
@@ -172,8 +64,7 @@ public class EmployeeRepository {
      * @return true if a record is affected
      * @throws DatabaseException if the update fails
      */
-    public boolean update(Employee employee) {
-
+    public boolean update (Employee employee) {
         String sql = """
                 UPDATE employee
                 SET HotelID = ?,
@@ -201,8 +92,7 @@ public class EmployeeRepository {
             return statement.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to update employee.", e);
+            throw new DatabaseException("Failed to update employee.", e);
         }
     }
 
@@ -213,8 +103,7 @@ public class EmployeeRepository {
      * @return true if the employee is deleted
      * @throws DatabaseException if the deletion fails
      */
-    public boolean delete(int employeeId) {
-
+    public boolean delete (int employeeId) {
         String sql = """
                 DELETE FROM employee
                 WHERE EmployeeID = ?
@@ -228,8 +117,106 @@ public class EmployeeRepository {
             return statement.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to delete employee.", e);
+            throw new DatabaseException("Failed to delete employee.", e);
+        }
+    }
+
+    /**
+     * Retrieves an employee by their unique identifier.
+     *
+     * @param employeeId the employee identifier
+     * @return the matching employee, if present
+     * @throws DatabaseException if the retrieval fails
+     */
+    public Optional<Employee> findById (int employeeId) {
+        String sql = """
+                SELECT *
+                FROM employee
+                WHERE EmployeeID = ?
+                """;
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, employeeId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+
+                if (rs.next()) {
+                    return Optional.of(mapRow(rs));
+                }
+
+                return Optional.empty();
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to retrieve employee.", e);
+        }
+    }
+
+    /**
+     * Retrieves all employees associated with a hotel.
+     *
+     * @param hotelId the hotel identifier
+     * @return all employees belonging to the hotel
+     * @throws DatabaseException if the retrieval fails
+     */
+    public List<Employee> findByHotelId (int hotelId) {
+        String sql = """
+                SELECT *
+                FROM employee
+                WHERE HotelID = ?
+                ORDER BY EmployeeID
+                """;
+
+        List<Employee> employees = new ArrayList<>();
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, hotelId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+
+                while (rs.next()) {
+                    employees.add(mapRow(rs));
+                }
+
+                return employees;
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to retrieve employees for hotel.", e);
+        }
+    }
+
+    /**
+     * Retrieves all employees from the database.
+     *
+     * @return a list of all employees
+     * @throws DatabaseException if the retrieval fails
+     */
+    public List<Employee> findAll () {
+        String sql = """
+                SELECT *
+                FROM employee
+                ORDER BY EmployeeID
+                """;
+
+        List<Employee> employees = new ArrayList<>();
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet rs = statement.executeQuery()) {
+
+            while (rs.next()) {
+                employees.add(mapRow(rs));
+            }
+
+            return employees;
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to retrieve employees.", e);
         }
     }
 
@@ -243,11 +230,7 @@ public class EmployeeRepository {
      * @return a list of matching employees
      * @throws DatabaseException if the search fails
      */
-    public List<Employee> search(
-            Integer hotelId,
-            String name,
-            String idNumber) {
-
+    public List<Employee> search (Integer hotelId, String name, String idNumber) {
         String sql = """
                 SELECT *
                 FROM employee
@@ -286,8 +269,7 @@ public class EmployeeRepository {
             }
 
         } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to search employees.", e);
+            throw new DatabaseException("Failed to search employees.", e);
         }
     }
 
@@ -298,17 +280,7 @@ public class EmployeeRepository {
      * @return the mapped employee record
      * @throws SQLException if a column cannot be retrieved
      */
-    private Employee mapRow(ResultSet rs) throws SQLException {
-
-        return new Employee(
-                rs.getInt("EmployeeID"),
-                rs.getInt("HotelID"),
-                rs.getString("FirstName"),
-                rs.getString("LastName"),
-                rs.getString("JobTitle"),
-                rs.getString("PhoneNumber"),
-                rs.getString("IDNumber"),
-                rs.getString("Email")
-        );
+    private Employee mapRow (ResultSet rs) throws SQLException {
+        return new Employee(rs.getInt("EmployeeID"), rs.getInt("HotelID"), rs.getString("FirstName"), rs.getString("LastName"), rs.getString("JobTitle"), rs.getString("PhoneNumber"), rs.getString("IDNumber"), rs.getString("Email"));
     }
 }

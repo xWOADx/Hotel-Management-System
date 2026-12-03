@@ -19,17 +19,10 @@ public final class HotelApplication extends Application {
      * @param primaryStage the primary JavaFX stage
      */
     @Override
-    public void start(Stage primaryStage) {
-
-        ApplicationContext applicationContext =
-                new ApplicationContext();
-
-        guiContext = new GuiContext(
-                primaryStage, applicationContext);
-
-        WindowManager windowManager =
-                new WindowManager(primaryStage, guiContext);
-
+    public void start (Stage primaryStage) {
+        ApplicationContext applicationContext = new ApplicationContext();
+        guiContext = new GuiContext(primaryStage, applicationContext);
+        WindowManager windowManager = new WindowManager(primaryStage, guiContext);
         windowManager.start();
     }
 
@@ -37,12 +30,9 @@ public final class HotelApplication extends Application {
      * Releases application resources before termination.
      */
     @Override
-    public void stop() {
-
-        if (guiContext != null) {
-
+    public void stop () {
+        if (guiContext != null)
             guiContext.close();
-        }
     }
 
     /**
@@ -50,8 +40,7 @@ public final class HotelApplication extends Application {
      *
      * @param args the command-line arguments
      */
-    public static void main(String[] args) {
-
+    public static void main (String[] args) {
         launch(args);
     }
 }

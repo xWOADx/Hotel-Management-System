@@ -18,7 +18,6 @@ import java.util.Optional;
  * Provides database access operations for reservations.
  */
 public class ReservationRepository {
-
     /**
      * Inserts a new reservation into the database.
      *
@@ -26,8 +25,7 @@ public class ReservationRepository {
      * @return the generated reservation ID
      * @throws DatabaseException if the insertion fails
      */
-    public int insert(Reservation reservation) {
-
+    public int insert (Reservation reservation) {
         String sql = """
                 INSERT INTO reservation
                 (GuestID, CheckInDate, CheckOutDate, Status,
@@ -66,149 +64,6 @@ public class ReservationRepository {
     }
 
     /**
-     * Retrieves a reservation by its unique identifier.
-     *
-     * @param reservationId the reservation identifier
-     * @return the matching reservation, if present
-     * @throws DatabaseException if the retrieval fails
-     */
-    public Optional<Reservation> findById(int reservationId) {
-
-        String sql = """
-                SELECT *
-                FROM reservation
-                WHERE ReservationID = ?
-                """;
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setInt(1, reservationId);
-
-            try (ResultSet rs = statement.executeQuery()) {
-
-                if (rs.next()) {
-                    return Optional.of(mapRow(rs));
-                }
-
-                return Optional.empty();
-            }
-
-        } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to retrieve reservation.", e);
-        }
-    }
-
-    /**
-     * Retrieves all reservations from the database.
-     *
-     * @return a list of all reservations
-     * @throws DatabaseException if the retrieval fails
-     */
-    public List<Reservation> findAll() {
-
-        String sql = """
-                SELECT *
-                FROM reservation
-                ORDER BY ReservationID
-                """;
-
-        List<Reservation> reservations = new ArrayList<>();
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet rs = statement.executeQuery()) {
-
-            while (rs.next()) {
-                reservations.add(mapRow(rs));
-            }
-
-            return reservations;
-
-        } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to retrieve reservations.", e);
-        }
-    }
-
-    /**
-     * Retrieves all reservations associated with a hotel.
-     *
-     * @param hotelId the hotel identifier
-     * @return all reservations belonging to the hotel
-     * @throws DatabaseException if the retrieval fails
-     */
-    public List<Reservation> findByHotelId(int hotelId) {
-
-        String sql = """
-                SELECT *
-                FROM reservation
-                WHERE HotelID = ?
-                ORDER BY ReservationID
-                """;
-
-        List<Reservation> reservations = new ArrayList<>();
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setInt(1, hotelId);
-
-            try (ResultSet rs = statement.executeQuery()) {
-
-                while (rs.next()) {
-                    reservations.add(mapRow(rs));
-                }
-
-                return reservations;
-            }
-
-        } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to retrieve reservations for hotel.", e);
-        }
-    }
-
-    /**
-     * Retrieves all reservations associated with a guest.
-     *
-     * @param guestId the guest identifier
-     * @return all reservations belonging to the guest
-     * @throws DatabaseException if the retrieval fails
-     */
-    public List<Reservation> findByGuestId(int guestId) {
-
-        String sql = """
-                SELECT *
-                FROM reservation
-                WHERE GuestID = ?
-                ORDER BY ReservationID
-                """;
-
-        List<Reservation> reservations = new ArrayList<>();
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setInt(1, guestId);
-
-            try (ResultSet rs = statement.executeQuery()) {
-
-                while (rs.next()) {
-                    reservations.add(mapRow(rs));
-                }
-
-                return reservations;
-            }
-
-        } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to retrieve reservations for guest.", e);
-        }
-    }
-
-    /**
      * Updates an existing reservation while preserving
      * its original creation date.
      *
@@ -216,8 +71,7 @@ public class ReservationRepository {
      * @return true if a record is affected
      * @throws DatabaseException if the update fails
      */
-    public boolean update(Reservation reservation) {
-
+    public boolean update (Reservation reservation) {
         String sql = """
                 UPDATE reservation
                 SET GuestID = ?,
@@ -257,8 +111,7 @@ public class ReservationRepository {
      * @return true if the reservation is deleted
      * @throws DatabaseException if the deletion fails
      */
-    public boolean delete(int reservationId) {
-
+    public boolean delete (int reservationId) {
         String sql = """
                 DELETE FROM reservation
                 WHERE ReservationID = ?
@@ -278,6 +131,145 @@ public class ReservationRepository {
     }
 
     /**
+     * Retrieves a reservation by its unique identifier.
+     *
+     * @param reservationId the reservation identifier
+     * @return the matching reservation, if present
+     * @throws DatabaseException if the retrieval fails
+     */
+    public Optional<Reservation> findById (int reservationId) {
+        String sql = """
+                SELECT *
+                FROM reservation
+                WHERE ReservationID = ?
+                """;
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, reservationId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+
+                if (rs.next()) {
+                    return Optional.of(mapRow(rs));
+                }
+
+                return Optional.empty();
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException(
+                    "Failed to retrieve reservation.", e);
+        }
+    }
+
+    /**
+     * Retrieves all reservations associated with a hotel.
+     *
+     * @param hotelId the hotel identifier
+     * @return all reservations belonging to the hotel
+     * @throws DatabaseException if the retrieval fails
+     */
+    public List<Reservation> findByHotelId (int hotelId) {
+        String sql = """
+                SELECT *
+                FROM reservation
+                WHERE HotelID = ?
+                ORDER BY ReservationID
+                """;
+
+        List<Reservation> reservations = new ArrayList<>();
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, hotelId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+
+                while (rs.next()) {
+                    reservations.add(mapRow(rs));
+                }
+
+                return reservations;
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException(
+                    "Failed to retrieve reservations for hotel.", e);
+        }
+    }
+
+    /**
+     * Retrieves all reservations associated with a guest.
+     *
+     * @param guestId the guest identifier
+     * @return all reservations belonging to the guest
+     * @throws DatabaseException if the retrieval fails
+     */
+    public List<Reservation> findByGuestId (int guestId) {
+        String sql = """
+                SELECT *
+                FROM reservation
+                WHERE GuestID = ?
+                ORDER BY ReservationID
+                """;
+
+        List<Reservation> reservations = new ArrayList<>();
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, guestId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+
+                while (rs.next()) {
+                    reservations.add(mapRow(rs));
+                }
+
+                return reservations;
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException(
+                    "Failed to retrieve reservations for guest.", e);
+        }
+    }
+
+    /**
+     * Retrieves all reservations from the database.
+     *
+     * @return a list of all reservations
+     * @throws DatabaseException if the retrieval fails
+     */
+    public List<Reservation> findAll () {
+        String sql = """
+                SELECT *
+                FROM reservation
+                ORDER BY ReservationID
+                """;
+
+        List<Reservation> reservations = new ArrayList<>();
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet rs = statement.executeQuery()) {
+
+            while (rs.next()) {
+                reservations.add(mapRow(rs));
+            }
+
+            return reservations;
+
+        } catch (SQLException e) {
+            throw new DatabaseException(
+                    "Failed to retrieve reservations.", e);
+        }
+    }
+
+    /**
      * Searches reservations using optional hotel, guest,
      * status and overlapping date-range filters.
      *
@@ -289,13 +281,7 @@ public class ReservationRepository {
      * @return a list of matching reservations
      * @throws DatabaseException if the search fails
      */
-    public List<Reservation> search(
-            Integer hotelId,
-            Integer guestId,
-            ReservationStatus status,
-            LocalDate fromDate,
-            LocalDate toDate) {
-
+    public List<Reservation> search (Integer hotelId, Integer guestId, ReservationStatus status, LocalDate fromDate, LocalDate toDate) {
         String sql = """
                 SELECT *
                 FROM reservation
@@ -318,8 +304,7 @@ public class ReservationRepository {
             statement.setObject(3, guestId, Types.INTEGER);
             statement.setObject(4, guestId, Types.INTEGER);
 
-            String statusValue =
-                    status == null ? null : status.name();
+            String statusValue = status == null ? null : status.name();
 
             statement.setString(5, statusValue);
             statement.setString(6, statusValue);
@@ -340,8 +325,7 @@ public class ReservationRepository {
             }
 
         } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to search reservations.", e);
+            throw new DatabaseException("Failed to search reservations.", e);
         }
     }
 
@@ -355,8 +339,7 @@ public class ReservationRepository {
      * @return a list of detailed reservation records
      * @throws DatabaseException if the retrieval fails
      */
-    public List<ReservationDetails> findDetails(int reservationId) {
-
+    public List<ReservationDetails> findDetails (int reservationId) {
         String sql = """
                 SELECT
                     res.ReservationID,
@@ -403,8 +386,7 @@ public class ReservationRepository {
             }
 
         } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to retrieve reservation details.", e);
+            throw new DatabaseException("Failed to retrieve reservation details.", e);
         }
     }
 
@@ -415,19 +397,8 @@ public class ReservationRepository {
      * @return the mapped reservation record
      * @throws SQLException if a column cannot be retrieved
      */
-    private Reservation mapRow(ResultSet rs) throws SQLException {
-
-        return new Reservation(
-                rs.getInt("ReservationID"),
-                rs.getInt("GuestID"),
-                rs.getObject("CheckInDate", LocalDate.class),
-                rs.getObject("CheckOutDate", LocalDate.class),
-                ReservationStatus.valueOf(rs.getString("Status")),
-                rs.getInt("HotelID"),
-                rs.getObject("ReservationDate", LocalDateTime.class),
-                rs.getInt("NumOfAdults"),
-                rs.getInt("NumOfChildren")
-        );
+    private Reservation mapRow (ResultSet rs) throws SQLException {
+        return new Reservation(rs.getInt("ReservationID"), rs.getInt("GuestID"), rs.getObject("CheckInDate", LocalDate.class), rs.getObject("CheckOutDate", LocalDate.class), ReservationStatus.valueOf(rs.getString("Status")), rs.getInt("HotelID"), rs.getObject("ReservationDate", LocalDateTime.class), rs.getInt("NumOfAdults"), rs.getInt("NumOfChildren"));
     }
 
     /**
@@ -437,26 +408,8 @@ public class ReservationRepository {
      * @return the mapped reservation details
      * @throws SQLException if a column cannot be retrieved
      */
-    private ReservationDetails mapDetailsRow(ResultSet rs)
-            throws SQLException {
-
+    private ReservationDetails mapDetailsRow (ResultSet rs) throws SQLException {
         String paymentMethod = rs.getString("PaymentMethod");
-
-        return new ReservationDetails(
-                rs.getInt("ReservationID"),
-                rs.getString("GuestName"),
-                rs.getString("HotelName"),
-                rs.getObject("CheckInDate", LocalDate.class),
-                rs.getObject("CheckOutDate", LocalDate.class),
-                ReservationStatus.valueOf(rs.getString("Status")),
-                rs.getObject("RoomID", Integer.class),
-                rs.getString("RoomNumber"),
-                rs.getBigDecimal("NightlyRate"),
-                rs.getObject("PaymentID", Integer.class),
-                rs.getBigDecimal("PaymentAmount"),
-                paymentMethod == null
-                        ? null
-                        : PaymentMethod.valueOf(paymentMethod)
-        );
+        return new ReservationDetails(rs.getInt("ReservationID"), rs.getString("GuestName"), rs.getString("HotelName"), rs.getObject("CheckInDate", LocalDate.class), rs.getObject("CheckOutDate", LocalDate.class), ReservationStatus.valueOf(rs.getString("Status")), rs.getObject("RoomID", Integer.class), rs.getString("RoomNumber"), rs.getBigDecimal("NightlyRate"), rs.getObject("PaymentID", Integer.class), rs.getBigDecimal("PaymentAmount"), paymentMethod == null ? null : PaymentMethod.valueOf(paymentMethod));
     }
 }

@@ -25,10 +25,7 @@ public final class HotelMenu {
      * @param hotelService the hotel management service
      * @param input the shared console input handler
      */
-    public HotelMenu(
-            HotelService hotelService,
-            ConsoleInput input) {
-
+    public HotelMenu (HotelService hotelService, ConsoleInput input) {
         this.hotelService = hotelService;
         this.input = input;
     }
@@ -37,8 +34,7 @@ public final class HotelMenu {
      * Displays the hotel management menu and processes
      * user selections until the user returns.
      */
-    public void show() {
-
+    public void show () {
         while (true) {
 
             ConsoleOutput.header("HOTEL MANAGEMENT");
@@ -88,8 +84,7 @@ public final class HotelMenu {
      * Reads hotel information and phone numbers,
      * then creates a new hotel.
      */
-    private void createHotel() {
-
+    private void createHotel () {
         ConsoleOutput.header("ADD HOTEL");
 
         Hotel hotel = readHotel(0);
@@ -120,8 +115,7 @@ public final class HotelMenu {
     /**
      * Displays all registered hotels.
      */
-    private void displayAllHotels() {
-
+    private void displayAllHotels () {
         ConsoleOutput.header("ALL HOTELS");
 
         ConsoleOutput.printList(
@@ -132,8 +126,7 @@ public final class HotelMenu {
      * Displays a hotel's information and all records
      * associated with it.
      */
-    private void displayHotelDetails() {
-
+    private void displayHotelDetails () {
         ConsoleOutput.header("HOTEL DETAILS");
 
         int hotelId = input.readInt("Hotel ID");
@@ -180,8 +173,7 @@ public final class HotelMenu {
     /**
      * Reads updated information for an existing hotel.
      */
-    private void updateHotel() {
-
+    private void updateHotel () {
         ConsoleOutput.header("UPDATE HOTEL");
 
         int hotelId = input.readInt("Hotel ID");
@@ -209,8 +201,7 @@ public final class HotelMenu {
     /**
      * Deletes an existing hotel after user confirmation.
      */
-    private void deleteHotel() {
-
+    private void deleteHotel () {
         ConsoleOutput.header("DELETE HOTEL");
 
         int hotelId = input.readInt("Hotel ID");
@@ -230,8 +221,7 @@ public final class HotelMenu {
     /**
      * Searches for hotels by name and city.
      */
-    private void searchHotels() {
-
+    private void searchHotels () {
         ConsoleOutput.header("SEARCH HOTELS");
 
         String name = input.readString(
@@ -248,8 +238,7 @@ public final class HotelMenu {
      * Displays the phone number management submenu
      * for a selected hotel.
      */
-    private void managePhoneNumbers() {
-
+    private void managePhoneNumbers () {
         int hotelId = input.readInt("Hotel ID");
 
         if (hotelService.findById(hotelId).isEmpty()) {
@@ -303,8 +292,7 @@ public final class HotelMenu {
      *
      * @param hotelId the hotel ID
      */
-    private void displayPhoneNumbers(int hotelId) {
-
+    private void displayPhoneNumbers (int hotelId) {
         ConsoleOutput.header("HOTEL PHONE NUMBERS");
 
         ConsoleOutput.printList(
@@ -316,8 +304,7 @@ public final class HotelMenu {
      *
      * @param hotelId the hotel ID
      */
-    private void addPhoneNumber(int hotelId) {
-
+    private void addPhoneNumber (int hotelId) {
         String phoneNumber = input.readString("Phone number");
 
         ConsoleOutput.printResult(
@@ -331,8 +318,7 @@ public final class HotelMenu {
      *
      * @param hotelId the hotel ID
      */
-    private void updatePhoneNumber(int hotelId) {
-
+    private void updatePhoneNumber (int hotelId) {
         displayPhoneNumbers(hotelId);
 
         String oldPhoneNumber =
@@ -354,22 +340,14 @@ public final class HotelMenu {
      *
      * @param hotelId the hotel ID
      */
-    private void deletePhoneNumber(int hotelId) {
-
+    private void deletePhoneNumber (int hotelId) {
         displayPhoneNumbers(hotelId);
 
-        String phoneNumber =
-                input.readString("Phone number to delete");
+        String phoneNumber = input.readString("Phone number to delete");
 
         if (input.confirm("Delete this phone number?")) {
-
-            ConsoleOutput.printResult(
-                    hotelService.deletePhoneNumber(
-                            hotelId, phoneNumber),
-                    "Phone number deleted successfully.");
-
+            ConsoleOutput.printResult(hotelService.deletePhoneNumber(hotelId, phoneNumber), "Phone number deleted successfully.");
         } else {
-
             ConsoleOutput.info("Operation cancelled.");
         }
     }
@@ -380,8 +358,7 @@ public final class HotelMenu {
      * @param hotelId the existing hotel ID, or zero for creation
      * @return the hotel record containing the entered information
      */
-    private Hotel readHotel(int hotelId) {
-
+    private Hotel readHotel (int hotelId) {
         String name = input.readString("Hotel name");
 
         String country = input.readString("Country");

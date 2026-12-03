@@ -7,5 +7,4 @@ public record Room(
         int floor,
         int roomTypeId,
         OperationalStatus operationalStatus
-) {
-}
+) {}

@@ -12,12 +12,10 @@ import java.util.Scanner;
  * management application.
  */
 public final class CLIApplication {
-
     /**
      * Prevents instantiation of the application entry class.
      */
-    private CLIApplication() {
-    }
+    private CLIApplication() {}
 
     /**
      * Initializes the application context and starts
@@ -25,23 +23,15 @@ public final class CLIApplication {
      *
      * @param args command-line arguments
      */
-    public static void main(String[] args) {
-
+    public static void main (String[] args) {
         try (Scanner scanner = new Scanner(System.in)) {
 
-            ApplicationContext context =
-                    new ApplicationContext();
-
-            ConsoleInput input =
-                    new ConsoleInput(scanner);
-
-            MainMenu mainMenu =
-                    new MainMenu(context, input);
-
+            ApplicationContext context = new ApplicationContext();
+            ConsoleInput input = new ConsoleInput(scanner);
+            MainMenu mainMenu = new MainMenu(context, input);
             mainMenu.show();
 
         } catch (NoSuchElementException e) {
-
             ConsoleOutput.info("Input closed. Exiting.");
         }
     }

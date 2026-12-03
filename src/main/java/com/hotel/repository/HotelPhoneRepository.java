@@ -21,8 +21,7 @@ public class HotelPhoneRepository {
      * @return true if the record is inserted
      * @throws DatabaseException if the insertion fails
      */
-    public boolean insert(HotelPhone hotelPhone) {
-
+    public boolean insert (HotelPhone hotelPhone) {
         String sql = """
                 INSERT INTO hotel_phone (HotelID, PhoneNumber)
                 VALUES (?, ?)
@@ -42,6 +41,65 @@ public class HotelPhoneRepository {
     }
 
     /**
+     * Updates an existing hotel phone number.
+     *
+     * @param hotelId the hotel identifier
+     * @param oldPhoneNumber the existing phone number
+     * @param newPhoneNumber the replacement phone number
+     * @return true if a record is affected
+     * @throws DatabaseException if the update fails
+     */
+    public boolean update (int hotelId, String oldPhoneNumber, String newPhoneNumber) {
+        String sql = """
+                UPDATE hotel_phone
+                SET PhoneNumber = ?
+                WHERE HotelID = ?
+                  AND PhoneNumber = ?
+                """;
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, newPhoneNumber);
+            statement.setInt(2, hotelId);
+            statement.setString(3, oldPhoneNumber);
+
+            return statement.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to update hotel phone number.", e);
+        }
+    }
+
+    /**
+     * Deletes a hotel phone record by its composite primary key.
+     *
+     * @param hotelId the hotel identifier
+     * @param phoneNumber the phone number to delete
+     * @return true if the record is deleted
+     * @throws DatabaseException if the deletion fails
+     */
+    public boolean delete (int hotelId, String phoneNumber) {
+        String sql = """
+                DELETE FROM hotel_phone
+                WHERE HotelID = ?
+                  AND PhoneNumber = ?
+                """;
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, hotelId);
+            statement.setString(2, phoneNumber);
+
+            return statement.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to delete hotel phone number.", e);
+        }
+    }
+
+    /**
      * Retrieves a hotel phone record by its composite primary key.
      *
      * @param hotelId the hotel identifier
@@ -49,8 +107,7 @@ public class HotelPhoneRepository {
      * @return the matching record, if present
      * @throws DatabaseException if the retrieval fails
      */
-    public Optional<HotelPhone> findById(int hotelId, String phoneNumber) {
-
+    public Optional<HotelPhone> findById (int hotelId, String phoneNumber) {
         String sql = """
                 SELECT *
                 FROM hotel_phone
@@ -79,44 +136,13 @@ public class HotelPhoneRepository {
     }
 
     /**
-     * Retrieves all hotel phone records.
-     *
-     * @return a list of all hotel phone records
-     * @throws DatabaseException if the retrieval fails
-     */
-    public List<HotelPhone> findAll() {
-
-        String sql = """
-                SELECT *
-                FROM hotel_phone
-                ORDER BY HotelID, PhoneNumber
-                """;
-
-        List<HotelPhone> phoneNumbers = new ArrayList<>();
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet rs = statement.executeQuery()) {
-
-            while (rs.next()) {
-                phoneNumbers.add(mapRow(rs));
-            }
-
-            return phoneNumbers;
-
-        } catch (SQLException e) {
-            throw new DatabaseException("Failed to retrieve hotel phone numbers.", e);
-        }
-    }
-
-    /**
      * Retrieves all phone numbers associated with a hotel.
      *
      * @param hotelId the hotel identifier
      * @return all phone records belonging to the hotel
      * @throws DatabaseException if the retrieval fails
      */
-    public List<HotelPhone> findByHotelId(int hotelId) {
+    public List<HotelPhone> findByHotelId (int hotelId) {
 
         String sql = """
                 SELECT *
@@ -147,66 +173,32 @@ public class HotelPhoneRepository {
     }
 
     /**
-     * Updates an existing hotel phone number.
+     * Retrieves all hotel phone records.
      *
-     * @param hotelId the hotel identifier
-     * @param oldPhoneNumber the existing phone number
-     * @param newPhoneNumber the replacement phone number
-     * @return true if a record is affected
-     * @throws DatabaseException if the update fails
+     * @return a list of all hotel phone records
+     * @throws DatabaseException if the retrieval fails
      */
-    public boolean update(
-            int hotelId,
-            String oldPhoneNumber,
-            String newPhoneNumber) {
-
+    public List<HotelPhone> findAll () {
         String sql = """
-                UPDATE hotel_phone
-                SET PhoneNumber = ?
-                WHERE HotelID = ?
-                  AND PhoneNumber = ?
+                SELECT *
+                FROM hotel_phone
+                ORDER BY HotelID, PhoneNumber
                 """;
 
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setString(1, newPhoneNumber);
-            statement.setInt(2, hotelId);
-            statement.setString(3, oldPhoneNumber);
-
-            return statement.executeUpdate() > 0;
-
-        } catch (SQLException e) {
-            throw new DatabaseException("Failed to update hotel phone number.", e);
-        }
-    }
-
-    /**
-     * Deletes a hotel phone record by its composite primary key.
-     *
-     * @param hotelId the hotel identifier
-     * @param phoneNumber the phone number to delete
-     * @return true if the record is deleted
-     * @throws DatabaseException if the deletion fails
-     */
-    public boolean delete(int hotelId, String phoneNumber) {
-
-        String sql = """
-                DELETE FROM hotel_phone
-                WHERE HotelID = ?
-                  AND PhoneNumber = ?
-                """;
+        List<HotelPhone> phoneNumbers = new ArrayList<>();
 
         try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet rs = statement.executeQuery()) {
 
-            statement.setInt(1, hotelId);
-            statement.setString(2, phoneNumber);
+            while (rs.next()) {
+                phoneNumbers.add(mapRow(rs));
+            }
 
-            return statement.executeUpdate() > 0;
+            return phoneNumbers;
 
         } catch (SQLException e) {
-            throw new DatabaseException("Failed to delete hotel phone number.", e);
+            throw new DatabaseException("Failed to retrieve hotel phone numbers.", e);
         }
     }
 
@@ -217,11 +209,7 @@ public class HotelPhoneRepository {
      * @return the mapped hotel phone record
      * @throws SQLException if a column cannot be retrieved
      */
-    private HotelPhone mapRow(ResultSet rs) throws SQLException {
-
-        return new HotelPhone(
-                rs.getInt("HotelID"),
-                rs.getString("PhoneNumber")
-        );
+    private HotelPhone mapRow (ResultSet rs) throws SQLException {
+        return new HotelPhone(rs.getInt("HotelID"), rs.getString("PhoneNumber"));
     }
 }

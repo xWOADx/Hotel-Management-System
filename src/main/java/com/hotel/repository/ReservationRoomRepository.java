@@ -22,8 +22,7 @@ public class ReservationRoomRepository {
      * @return true if the association is inserted
      * @throws DatabaseException if the insertion fails
      */
-    public boolean insert(ReservationRoom assignment) {
-
+    public boolean insert (ReservationRoom assignment) {
         String sql = """
                 INSERT INTO reservation_room
                 (ReservationID, RoomID, NightlyRate)
@@ -40,8 +39,64 @@ public class ReservationRoomRepository {
             return statement.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to insert reservation-room assignment.", e);
+            throw new DatabaseException("Failed to insert reservation-room assignment.", e);
+        }
+    }
+
+    /**
+     * Updates the nightly rate of an existing room assignment.
+     *
+     * @param assignment the updated association
+     * @return true if a record is affected
+     * @throws DatabaseException if the update fails
+     */
+    public boolean update (ReservationRoom assignment) {
+        String sql = """
+                UPDATE reservation_room
+                SET NightlyRate = ?
+                WHERE ReservationID = ?
+                  AND RoomID = ?
+                """;
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setBigDecimal(1, assignment.nightlyRate());
+            statement.setInt(2, assignment.reservationId());
+            statement.setInt(3, assignment.roomId());
+
+            return statement.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to update reservation-room assignment.", e);
+        }
+    }
+
+    /**
+     * Removes a room assignment from a reservation.
+     *
+     * @param reservationId the reservation identifier
+     * @param roomId the room identifier
+     * @return true if the association is deleted
+     * @throws DatabaseException if the deletion fails
+     */
+    public boolean delete (int reservationId, int roomId) {
+        String sql = """
+                DELETE FROM reservation_room
+                WHERE ReservationID = ?
+                  AND RoomID = ?
+                """;
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, reservationId);
+            statement.setInt(2, roomId);
+
+            return statement.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to delete reservation-room assignment.", e);
         }
     }
 
@@ -53,10 +108,7 @@ public class ReservationRoomRepository {
      * @return the matching association, if present
      * @throws DatabaseException if the retrieval fails
      */
-    public Optional<ReservationRoom> findById(
-            int reservationId,
-            int roomId) {
-
+    public Optional<ReservationRoom> findById (int reservationId, int roomId) {
         String sql = """
                 SELECT *
                 FROM reservation_room
@@ -80,40 +132,7 @@ public class ReservationRoomRepository {
             }
 
         } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to retrieve reservation-room assignment.", e);
-        }
-    }
-
-    /**
-     * Retrieves all reservation-room associations.
-     *
-     * @return a list of all associations
-     * @throws DatabaseException if the retrieval fails
-     */
-    public List<ReservationRoom> findAll() {
-
-        String sql = """
-                SELECT *
-                FROM reservation_room
-                ORDER BY ReservationID, RoomID
-                """;
-
-        List<ReservationRoom> assignments = new ArrayList<>();
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet rs = statement.executeQuery()) {
-
-            while (rs.next()) {
-                assignments.add(mapRow(rs));
-            }
-
-            return assignments;
-
-        } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to retrieve reservation-room assignments.", e);
+            throw new DatabaseException("Failed to retrieve reservation-room assignment.", e);
         }
     }
 
@@ -124,8 +143,7 @@ public class ReservationRoomRepository {
      * @return all room assignments associated with the reservation
      * @throws DatabaseException if the retrieval fails
      */
-    public List<ReservationRoom> findByReservationId(int reservationId) {
-
+    public List<ReservationRoom> findByReservationId (int reservationId) {
         String sql = """
                 SELECT *
                 FROM reservation_room
@@ -150,8 +168,7 @@ public class ReservationRoomRepository {
             }
 
         } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to retrieve room assignments for reservation.", e);
+            throw new DatabaseException("Failed to retrieve room assignments for reservation.", e);
         }
     }
 
@@ -162,8 +179,7 @@ public class ReservationRoomRepository {
      * @return all reservation assignments belonging to the room
      * @throws DatabaseException if the retrieval fails
      */
-    public List<ReservationRoom> findByRoomId(int roomId) {
-
+    public List<ReservationRoom> findByRoomId (int roomId) {
         String sql = """
                 SELECT *
                 FROM reservation_room
@@ -188,69 +204,37 @@ public class ReservationRoomRepository {
             }
 
         } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to retrieve reservation assignments for room.", e);
+            throw new DatabaseException("Failed to retrieve reservation assignments for room.", e);
         }
     }
 
     /**
-     * Updates the nightly rate of an existing room assignment.
+     * Retrieves all reservation-room associations.
      *
-     * @param assignment the updated association
-     * @return true if a record is affected
-     * @throws DatabaseException if the update fails
+     * @return a list of all associations
+     * @throws DatabaseException if the retrieval fails
      */
-    public boolean update(ReservationRoom assignment) {
-
+    public List<ReservationRoom> findAll () {
         String sql = """
-                UPDATE reservation_room
-                SET NightlyRate = ?
-                WHERE ReservationID = ?
-                  AND RoomID = ?
+                SELECT *
+                FROM reservation_room
+                ORDER BY ReservationID, RoomID
                 """;
 
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setBigDecimal(1, assignment.nightlyRate());
-            statement.setInt(2, assignment.reservationId());
-            statement.setInt(3, assignment.roomId());
-
-            return statement.executeUpdate() > 0;
-
-        } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to update reservation-room assignment.", e);
-        }
-    }
-
-    /**
-     * Removes a room assignment from a reservation.
-     *
-     * @param reservationId the reservation identifier
-     * @param roomId the room identifier
-     * @return true if the association is deleted
-     * @throws DatabaseException if the deletion fails
-     */
-    public boolean delete(int reservationId, int roomId) {
-
-        String sql = """
-                DELETE FROM reservation_room
-                WHERE ReservationID = ?
-                  AND RoomID = ?
-                """;
+        List<ReservationRoom> assignments = new ArrayList<>();
 
         try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet rs = statement.executeQuery()) {
 
-            statement.setInt(1, reservationId);
-            statement.setInt(2, roomId);
+            while (rs.next()) {
+                assignments.add(mapRow(rs));
+            }
 
-            return statement.executeUpdate() > 0;
+            return assignments;
 
         } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to delete reservation-room assignment.", e);
+            throw new DatabaseException("Failed to retrieve reservation-room assignments.", e);
         }
     }
 
@@ -267,12 +251,7 @@ public class ReservationRoomRepository {
      * @return true if an overlapping active reservation exists
      * @throws DatabaseException if the conflict check fails
      */
-    public boolean hasConflict(
-            int roomId,
-            int reservationId,
-            LocalDate checkInDate,
-            LocalDate checkOutDate) {
-
+    public boolean hasConflict (int roomId, int reservationId, LocalDate checkInDate, LocalDate checkOutDate) {
         String sql = """
                 SELECT 1
                 FROM reservation_room rr
@@ -300,8 +279,7 @@ public class ReservationRoomRepository {
             }
 
         } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to check reservation-room conflict.", e);
+            throw new DatabaseException("Failed to check reservation-room conflict.", e);
         }
     }
 
@@ -312,12 +290,7 @@ public class ReservationRoomRepository {
      * @return the mapped reservation-room association
      * @throws SQLException if a column cannot be retrieved
      */
-    private ReservationRoom mapRow(ResultSet rs) throws SQLException {
-
-        return new ReservationRoom(
-                rs.getInt("ReservationID"),
-                rs.getInt("RoomID"),
-                rs.getBigDecimal("NightlyRate")
-        );
+    private ReservationRoom mapRow (ResultSet rs) throws SQLException {
+        return new ReservationRoom(rs.getInt("ReservationID"), rs.getInt("RoomID"), rs.getBigDecimal("NightlyRate"));
     }
 }

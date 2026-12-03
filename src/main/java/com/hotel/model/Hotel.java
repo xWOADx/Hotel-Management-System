@@ -1,6 +1,6 @@
 package com.hotel.model;
 
-public record Hotel(
+public record Hotel (
         int hotelId,
         String name,
         String country,
@@ -8,5 +8,4 @@ public record Hotel(
         String city,
         String street,
         Integer starRating
-) {
-}
+) {}

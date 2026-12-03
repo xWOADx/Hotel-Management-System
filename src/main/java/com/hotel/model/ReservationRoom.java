@@ -6,5 +6,4 @@ public record ReservationRoom(
         int reservationId,
         int roomId,
         BigDecimal nightlyRate
-) {
-}
+) {}

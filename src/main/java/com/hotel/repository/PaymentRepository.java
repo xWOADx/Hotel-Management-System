@@ -23,8 +23,7 @@ public class PaymentRepository {
      * @return the generated payment ID
      * @throws DatabaseException if the insertion fails
      */
-    public int insert(Payment payment) {
-
+    public int insert (Payment payment) {
         String sql = """
                 INSERT INTO payment
                 (ReservationID, Amount, PaymentMethod)
@@ -47,13 +46,69 @@ public class PaymentRepository {
                     return rs.getInt(1);
                 }
 
-                throw new SQLException(
-                        "Payment ID was not generated.");
+                throw new SQLException("Payment ID was not generated.");
             }
 
         } catch (SQLException e) {
             throw new DatabaseException(
                     "Failed to insert payment.", e);
+        }
+    }
+
+    /**
+     * Updates an existing payment while preserving
+     * its original payment date.
+     *
+     * @param payment the updated payment information
+     * @return true if a record is affected
+     * @throws DatabaseException if the update fails
+     */
+    public boolean update (Payment payment) {
+        String sql = """
+                UPDATE payment
+                SET ReservationID = ?,
+                    Amount = ?,
+                    PaymentMethod = ?
+                WHERE PaymentID = ?
+                """;
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, payment.reservationId());
+            statement.setBigDecimal(2, payment.amount());
+            statement.setString(3, payment.paymentMethod().name());
+            statement.setInt(4, payment.paymentId());
+
+            return statement.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to update payment.", e);
+        }
+    }
+
+    /**
+     * Deletes a payment by its unique identifier.
+     *
+     * @param paymentId the payment identifier
+     * @return true if the payment is deleted
+     * @throws DatabaseException if the deletion fails
+     */
+    public boolean delete (int paymentId) {
+        String sql = """
+                DELETE FROM payment
+                WHERE PaymentID = ?
+                """;
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, paymentId);
+
+            return statement.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to delete payment.", e);
         }
     }
 
@@ -64,8 +119,7 @@ public class PaymentRepository {
      * @return the matching payment, if present
      * @throws DatabaseException if the retrieval fails
      */
-    public Optional<Payment> findById(int paymentId) {
-
+    public Optional<Payment> findById (int paymentId) {
         String sql = """
                 SELECT *
                 FROM payment
@@ -87,40 +141,7 @@ public class PaymentRepository {
             }
 
         } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to retrieve payment.", e);
-        }
-    }
-
-    /**
-     * Retrieves all payments from the database.
-     *
-     * @return a list of all payments
-     * @throws DatabaseException if the retrieval fails
-     */
-    public List<Payment> findAll() {
-
-        String sql = """
-                SELECT *
-                FROM payment
-                ORDER BY PaymentID
-                """;
-
-        List<Payment> payments = new ArrayList<>();
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet rs = statement.executeQuery()) {
-
-            while (rs.next()) {
-                payments.add(mapRow(rs));
-            }
-
-            return payments;
-
-        } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to retrieve payments.", e);
+            throw new DatabaseException("Failed to retrieve payment.", e);
         }
     }
 
@@ -133,8 +154,7 @@ public class PaymentRepository {
      * @return the associated payment, if present
      * @throws DatabaseException if the retrieval fails
      */
-    public Optional<Payment> findByReservationId(int reservationId) {
-
+    public Optional<Payment> findByReservationId (int reservationId) {
         String sql = """
                 SELECT *
                 FROM payment
@@ -156,69 +176,37 @@ public class PaymentRepository {
             }
 
         } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to retrieve payment for reservation.", e);
+            throw new DatabaseException("Failed to retrieve payment for reservation.", e);
         }
     }
 
     /**
-     * Updates an existing payment while preserving
-     * its original payment date.
+     * Retrieves all payments from the database.
      *
-     * @param payment the updated payment information
-     * @return true if a record is affected
-     * @throws DatabaseException if the update fails
+     * @return a list of all payments
+     * @throws DatabaseException if the retrieval fails
      */
-    public boolean update(Payment payment) {
-
+    public List<Payment> findAll () {
         String sql = """
-                UPDATE payment
-                SET ReservationID = ?,
-                    Amount = ?,
-                    PaymentMethod = ?
-                WHERE PaymentID = ?
+                SELECT *
+                FROM payment
+                ORDER BY PaymentID
                 """;
 
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setInt(1, payment.reservationId());
-            statement.setBigDecimal(2, payment.amount());
-            statement.setString(3, payment.paymentMethod().name());
-            statement.setInt(4, payment.paymentId());
-
-            return statement.executeUpdate() > 0;
-
-        } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to update payment.", e);
-        }
-    }
-
-    /**
-     * Deletes a payment by its unique identifier.
-     *
-     * @param paymentId the payment identifier
-     * @return true if the payment is deleted
-     * @throws DatabaseException if the deletion fails
-     */
-    public boolean delete(int paymentId) {
-
-        String sql = """
-                DELETE FROM payment
-                WHERE PaymentID = ?
-                """;
+        List<Payment> payments = new ArrayList<>();
 
         try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet rs = statement.executeQuery()) {
 
-            statement.setInt(1, paymentId);
+            while (rs.next()) {
+                payments.add(mapRow(rs));
+            }
 
-            return statement.executeUpdate() > 0;
+            return payments;
 
         } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to delete payment.", e);
+            throw new DatabaseException("Failed to retrieve payments.", e);
         }
     }
 
@@ -229,15 +217,7 @@ public class PaymentRepository {
      * @return the mapped payment record
      * @throws SQLException if a column cannot be retrieved
      */
-    private Payment mapRow(ResultSet rs) throws SQLException {
-
-        return new Payment(
-                rs.getInt("PaymentID"),
-                rs.getInt("ReservationID"),
-                rs.getBigDecimal("Amount"),
-                rs.getObject("PaymentDate", LocalDateTime.class),
-                PaymentMethod.valueOf(
-                        rs.getString("PaymentMethod"))
-        );
+    private Payment mapRow (ResultSet rs) throws SQLException {
+        return new Payment(rs.getInt("PaymentID"), rs.getInt("ReservationID"), rs.getBigDecimal("Amount"), rs.getObject("PaymentDate", LocalDateTime.class), PaymentMethod.valueOf(rs.getString("PaymentMethod")));
     }
 }

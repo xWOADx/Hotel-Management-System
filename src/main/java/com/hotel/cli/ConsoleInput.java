@@ -12,7 +12,6 @@ import java.util.Scanner;
  * console input.
  */
 public final class ConsoleInput {
-
     private final Scanner scanner;
 
     /**
@@ -20,7 +19,7 @@ public final class ConsoleInput {
      *
      * @param scanner the shared console scanner
      */
-    public ConsoleInput(Scanner scanner) {
+    public ConsoleInput (Scanner scanner) {
         this.scanner = scanner;
     }
 
@@ -30,10 +29,8 @@ public final class ConsoleInput {
      * @param prompt the input prompt
      * @return the entered text without surrounding whitespace
      */
-    public String readString(String prompt) {
-
+    public String readString (String prompt) {
         System.out.print(prompt + ": ");
-
         return scanner.nextLine().strip();
     }
 
@@ -44,8 +41,7 @@ public final class ConsoleInput {
      * @return the entered integer
      * @throws ValidationException if the input is invalid
      */
-    public int readInt(String prompt) {
-
+    public int readInt (String prompt) {
         String value = readString(prompt);
 
         try {
@@ -66,8 +62,7 @@ public final class ConsoleInput {
      * @return the entered integer, or null if blank
      * @throws ValidationException if the input is invalid
      */
-    public Integer readOptionalInt(String prompt) {
-
+    public Integer readOptionalInt (String prompt) {
         String value = readString(
                 prompt + " (Enter to skip)");
 
@@ -93,8 +88,7 @@ public final class ConsoleInput {
      * @return the entered decimal value
      * @throws ValidationException if the input is invalid
      */
-    public BigDecimal readDecimal(String prompt) {
-
+    public BigDecimal readDecimal (String prompt) {
         String value = readString(prompt);
 
         try {
@@ -115,8 +109,7 @@ public final class ConsoleInput {
      * @return the entered date
      * @throws ValidationException if the date is invalid
      */
-    public LocalDate readDate(String prompt) {
-
+    public LocalDate readDate (String prompt) {
         String value = readString(
                 prompt + " (YYYY-MM-DD)");
 
@@ -130,8 +123,7 @@ public final class ConsoleInput {
      * @return the entered date, or null if blank
      * @throws ValidationException if the date is invalid
      */
-    public LocalDate readOptionalDate(String prompt) {
-
+    public LocalDate readOptionalDate (String prompt) {
         String value = readString(
                 prompt + " (YYYY-MM-DD, Enter to skip)");
 
@@ -151,9 +143,7 @@ public final class ConsoleInput {
      * @return the selected enum constant
      * @throws ValidationException if the selection is invalid
      */
-    public <E extends Enum<E>> E readEnum(
-            String prompt, Class<E> enumType) {
-
+    public <E extends Enum<E>> E readEnum (String prompt, Class<E> enumType) {
         E[] values = enumType.getEnumConstants();
 
         printEnumOptions(values);
@@ -178,9 +168,7 @@ public final class ConsoleInput {
      * @return the selected enum constant, or null if skipped
      * @throws ValidationException if the selection is invalid
      */
-    public <E extends Enum<E>> E readOptionalEnum(
-            String prompt, Class<E> enumType) {
-
+    public <E extends Enum<E>> E readOptionalEnum (String prompt, Class<E> enumType) {
         E[] values = enumType.getEnumConstants();
 
         printEnumOptions(values);
@@ -207,8 +195,7 @@ public final class ConsoleInput {
      * @return true for yes, false for no
      * @throws ValidationException if the response is invalid
      */
-    public boolean confirm(String prompt) {
-
+    public boolean confirm (String prompt) {
         String value = readString(prompt + " (y/n)");
 
         if (value.equalsIgnoreCase("y")) {
@@ -230,8 +217,7 @@ public final class ConsoleInput {
      * @return the parsed date
      * @throws ValidationException if the date is invalid
      */
-    private LocalDate parseDate(String value) {
-
+    private LocalDate parseDate (String value) {
         try {
 
             return LocalDate.parse(value);
@@ -249,9 +235,7 @@ public final class ConsoleInput {
      * @param values the available enum constants
      * @param <E> the enum type
      */
-    private <E extends Enum<E>> void printEnumOptions(
-            E[] values) {
-
+    private <E extends Enum<E>> void printEnumOptions (E[] values) {
         for (int i = 0; i < values.length; i++) {
 
             System.out.printf(

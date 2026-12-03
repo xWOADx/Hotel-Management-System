@@ -15,7 +15,6 @@ import java.util.Optional;
  * Provides database access operations for hotel rooms.
  */
 public class RoomRepository {
-
     /**
      * Inserts a new room into the database.
      *
@@ -23,8 +22,7 @@ public class RoomRepository {
      * @return the generated room ID
      * @throws DatabaseException if the insertion fails
      */
-    public int insert(Room room) {
-
+    public int insert (Room room) {
         String sql = """
                 INSERT INTO room
                 (HotelID, RoomNumber, Floor, RoomTypeID, OperationalStatus)
@@ -58,14 +56,72 @@ public class RoomRepository {
     }
 
     /**
+     * Updates an existing room.
+     *
+     * @param room the updated room information
+     * @return true if a record is affected
+     * @throws DatabaseException if the update fails
+     */
+    public boolean update (Room room) {
+        String sql = """
+                UPDATE room
+                SET HotelID = ?,
+                    RoomNumber = ?,
+                    Floor = ?,
+                    RoomTypeID = ?,
+                    OperationalStatus = ?
+                WHERE RoomID = ?
+                """;
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, room.hotelId());
+            statement.setString(2, room.roomNumber());
+            statement.setInt(3, room.floor());
+            statement.setInt(4, room.roomTypeId());
+            statement.setString(5, room.operationalStatus().name());
+            statement.setInt(6, room.roomId());
+
+            return statement.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to update room.", e);
+        }
+    }
+    /**
+     * Deletes a room by its unique identifier.
+     *
+     * @param roomId the room identifier
+     * @return true if the room is deleted
+     * @throws DatabaseException if the deletion fails
+     */
+    public boolean delete (int roomId) {
+        String sql = """
+                DELETE FROM room
+                WHERE RoomID = ?
+                """;
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, roomId);
+
+            return statement.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to delete room.", e);
+        }
+    }
+
+    /**
      * Retrieves a room by its unique identifier.
      *
      * @param roomId the room identifier
      * @return the matching room, if present
      * @throws DatabaseException if the retrieval fails
      */
-    public Optional<Room> findById(int roomId) {
-
+    public Optional<Room> findById (int roomId) {
         String sql = """
                 SELECT *
                 FROM room
@@ -97,8 +153,7 @@ public class RoomRepository {
      * @return a list of all rooms
      * @throws DatabaseException if the retrieval fails
      */
-    public List<Room> findAll() {
-
+    public List<Room> findAll () {
         String sql = """
                 SELECT *
                 FROM room
@@ -129,8 +184,7 @@ public class RoomRepository {
      * @return all rooms associated with the hotel
      * @throws DatabaseException if the retrieval fails
      */
-    public List<Room> findByHotelId(int hotelId) {
-
+    public List<Room> findByHotelId (int hotelId) {
         String sql = """
                 SELECT *
                 FROM room
@@ -167,8 +221,7 @@ public class RoomRepository {
      * @return all rooms belonging to the room type
      * @throws DatabaseException if the retrieval fails
      */
-    public List<Room> findByRoomTypeId(int roomTypeId) {
-
+    public List<Room> findByRoomTypeId (int roomTypeId) {
         String sql = """
                 SELECT *
                 FROM room
@@ -199,68 +252,6 @@ public class RoomRepository {
     }
 
     /**
-     * Updates an existing room.
-     *
-     * @param room the updated room information
-     * @return true if a record is affected
-     * @throws DatabaseException if the update fails
-     */
-    public boolean update(Room room) {
-
-        String sql = """
-                UPDATE room
-                SET HotelID = ?,
-                    RoomNumber = ?,
-                    Floor = ?,
-                    RoomTypeID = ?,
-                    OperationalStatus = ?
-                WHERE RoomID = ?
-                """;
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setInt(1, room.hotelId());
-            statement.setString(2, room.roomNumber());
-            statement.setInt(3, room.floor());
-            statement.setInt(4, room.roomTypeId());
-            statement.setString(5, room.operationalStatus().name());
-            statement.setInt(6, room.roomId());
-
-            return statement.executeUpdate() > 0;
-
-        } catch (SQLException e) {
-            throw new DatabaseException("Failed to update room.", e);
-        }
-    }
-
-    /**
-     * Deletes a room by its unique identifier.
-     *
-     * @param roomId the room identifier
-     * @return true if the room is deleted
-     * @throws DatabaseException if the deletion fails
-     */
-    public boolean delete(int roomId) {
-
-        String sql = """
-                DELETE FROM room
-                WHERE RoomID = ?
-                """;
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setInt(1, roomId);
-
-            return statement.executeUpdate() > 0;
-
-        } catch (SQLException e) {
-            throw new DatabaseException("Failed to delete room.", e);
-        }
-    }
-
-    /**
      * Searches rooms using optional filters.
      *
      * @param hotelId the hotel identifier, or null
@@ -270,19 +261,14 @@ public class RoomRepository {
      * @return a list of matching rooms
      * @throws DatabaseException if the search fails
      */
-    public List<Room> search(
-            Integer hotelId,
-            String roomNumber,
-            Integer roomTypeId,
-            OperationalStatus status) {
-
+    public List<Room> search (Integer hotelId, String roomNumber, Integer roomTypeId, OperationalStatus status) {
         String sql = """
                 SELECT *
                 FROM room
                 WHERE (? IS NULL OR HotelID = ?)
                   AND RoomNumber LIKE ?
                   AND (? IS NULL OR RoomTypeID = ?)
-                  AND (? IS NULL OR OperationalStatus = ?)
+                  AND OperationalStatus LIKE ?
                 ORDER BY RoomID
                 """;
 
@@ -299,11 +285,9 @@ public class RoomRepository {
             statement.setObject(4, roomTypeId, Types.INTEGER);
             statement.setObject(5, roomTypeId, Types.INTEGER);
 
-            String statusValue =
-                    status == null ? null : status.name();
+            String statusValue = status == null ? null : status.name();
 
-            statement.setString(6, statusValue);
-            statement.setString(7, statusValue);
+            statement.setString(6, status == null ? "%" : status.name());
 
             try (ResultSet rs = statement.executeQuery()) {
 
@@ -329,20 +313,16 @@ public class RoomRepository {
      * @return a list of available rooms
      * @throws DatabaseException if the retrieval fails
      */
-    public List<Room> findAvailableRooms(
-            int hotelId,
-            LocalDate checkInDate,
-            LocalDate checkOutDate) {
-
+    public List<Room> findAvailableRooms (int hotelId, LocalDate checkInDate, LocalDate checkOutDate) {
         String sql = """
                 SELECT r.*
-                FROM room r
+                FROM room AS r
                 WHERE r.HotelID = ?
                   AND r.OperationalStatus = 'OPERATIONAL'
                   AND NOT EXISTS (
                       SELECT 1
-                      FROM reservation_room rr
-                      JOIN reservation res
+                      FROM reservation_room AS rr
+                      JOIN reservation AS res
                           ON rr.ReservationID = res.ReservationID
                       WHERE rr.RoomID = r.RoomID
                         AND res.Status IN ('CONFIRMED', 'CHECKED_IN')
@@ -371,8 +351,7 @@ public class RoomRepository {
             }
 
         } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to retrieve available rooms.", e);
+            throw new DatabaseException("Failed to retrieve available rooms.", e);
         }
     }
 
@@ -383,16 +362,7 @@ public class RoomRepository {
      * @return the mapped room record
      * @throws SQLException if a column cannot be retrieved
      */
-    private Room mapRow(ResultSet rs) throws SQLException {
-
-        return new Room(
-                rs.getInt("RoomID"),
-                rs.getInt("HotelID"),
-                rs.getString("RoomNumber"),
-                rs.getInt("Floor"),
-                rs.getInt("RoomTypeID"),
-                OperationalStatus.valueOf(
-                        rs.getString("OperationalStatus"))
-        );
+    private Room mapRow (ResultSet rs) throws SQLException {
+        return new Room(rs.getInt("RoomID"), rs.getInt("HotelID"), rs.getString("RoomNumber"), rs.getInt("Floor"), rs.getInt("RoomTypeID"), OperationalStatus.valueOf(rs.getString("OperationalStatus")));
     }
 }

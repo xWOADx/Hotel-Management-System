@@ -16,7 +16,6 @@ import java.util.List;
  * Provides aggregated statistical data for the application dashboard.
  */
 public class StatisticsRepository {
-
     /**
      * Retrieves the main dashboard statistics.
      *
@@ -24,8 +23,7 @@ public class StatisticsRepository {
      * @return the aggregated dashboard statistics
      * @throws DatabaseException if the retrieval fails
      */
-    public DashboardStatistics findDashboardStatistics(Integer hotelId) {
-
+    public DashboardStatistics findDashboardStatistics (Integer hotelId) {
         String sql = """
                 WITH HotelFilter AS (
                     SELECT CAST(? AS SIGNED) AS FilterID
@@ -192,8 +190,7 @@ public class StatisticsRepository {
      * @return monthly revenue records in chronological order
      * @throws DatabaseException if the retrieval fails
      */
-    public List<MonthlyRevenue> findMonthlyRevenue(Integer hotelId) {
-
+    public List<MonthlyRevenue> findMonthlyRevenue (Integer hotelId) {
         String sql = """
                 SELECT
                     YEAR(p.PaymentDate) AS RevenueYear,
@@ -259,8 +256,7 @@ public class StatisticsRepository {
      * @return reservation status counts
      * @throws DatabaseException if the retrieval fails
      */
-    public List<StatusCount> findReservationStatusCounts(Integer hotelId) {
-
+    public List<StatusCount> findReservationStatusCounts (Integer hotelId) {
         String sql = """
                 SELECT
                     Status,
@@ -281,8 +277,7 @@ public class StatisticsRepository {
      * @return room operational status counts
      * @throws DatabaseException if the retrieval fails
      */
-    public List<StatusCount> findRoomStatusCounts(Integer hotelId) {
-
+    public List<StatusCount> findRoomStatusCounts (Integer hotelId) {
         String sql = """
                 SELECT
                     OperationalStatus AS Status,
@@ -303,8 +298,7 @@ public class StatisticsRepository {
      * @return a list of hotel performance records
      * @throws DatabaseException if the retrieval fails
      */
-    public List<HotelStatistics> findHotelStatistics(Integer hotelId) {
-
+    public List<HotelStatistics> findHotelStatistics (Integer hotelId) {
         String sql = """
                 WITH SelectedHotels AS (
                     SELECT HotelID, Name
@@ -425,10 +419,7 @@ public class StatisticsRepository {
      * @return a list of status counts
      * @throws DatabaseException if the retrieval fails
      */
-    private List<StatusCount> findStatusCounts(
-            String sql,
-            Integer hotelId) {
-
+    private List<StatusCount> findStatusCounts(String sql, Integer hotelId) {
         List<StatusCount> counts = new ArrayList<>();
 
         try (Connection connection = ConnectionFactory.getConnection();
@@ -463,10 +454,7 @@ public class StatisticsRepository {
      * @param hotelId the hotel identifier, or null for all hotels
      * @throws SQLException if parameter binding fails
      */
-    private void bindHotelFilter(
-            PreparedStatement statement,
-            Integer hotelId) throws SQLException {
-
+    private void bindHotelFilter (PreparedStatement statement, Integer hotelId) throws SQLException {
         statement.setObject(1, hotelId, Types.INTEGER);
         statement.setObject(2, hotelId, Types.INTEGER);
     }

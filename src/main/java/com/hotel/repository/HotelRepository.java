@@ -13,7 +13,6 @@ import java.util.Optional;
  * Provides database access operations for hotel records.
  */
 public class HotelRepository {
-
     /**
      * Inserts a new hotel into the database.
      *
@@ -54,6 +53,64 @@ public class HotelRepository {
     }
 
     /**
+     * Updates an existing hotel's information.
+     *
+     * @param hotel the hotel containing the updated information
+     * @return true if a row is affected, false otherwise
+     * @throws DatabaseException if the update fails
+     */
+    public boolean update (Hotel hotel) {
+         String sql = """
+                UPDATE hotel
+                SET Name = ?, Country = ?, Region = ?, City = ?, Street = ?, StarRating = ?
+                WHERE HotelID = ?
+                """;
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, hotel.name());
+            statement.setString(2, hotel.country());
+            statement.setString(3, hotel.region());
+            statement.setString(4, hotel.city());
+            statement.setString(5, hotel.street());
+            statement.setObject(6, hotel.starRating(), Types.TINYINT);
+            statement.setInt(7, hotel.hotelId());
+
+            return statement.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to update hotel.", e);
+        }
+    }
+
+    /**
+     * Deletes a hotel by its unique ID.
+     *
+     * @param hotelId the ID of the hotel to delete
+     * @return true if the hotel is deleted, false if not found
+     * @throws DatabaseException if the deletion fails,
+     *         including foreign key constraint violations
+     */
+    public boolean delete (int hotelId) {
+        String sql = """
+                DELETE FROM hotel
+                WHERE HotelID = ?
+                """;
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, hotelId);
+
+            return statement.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to delete hotel.", e);
+        }
+    }
+
+    /**
      * Retrieves a hotel by its unique ID.
      *
      * @param hotelId the ID of the hotel
@@ -61,7 +118,7 @@ public class HotelRepository {
      *         or an empty Optional otherwise
      * @throws DatabaseException if the retrieval fails
      */
-    public Optional<Hotel> findById(int hotelId) {
+    public Optional<Hotel> findById (int hotelId) {
 
         String sql = """
                 SELECT *
@@ -94,7 +151,7 @@ public class HotelRepository {
      * @return a list of all hotels, or an empty list if none exist
      * @throws DatabaseException if the retrieval fails
      */
-    public List<Hotel> findAll() {
+    public List<Hotel> findAll () {
 
         String sql = """
                 SELECT *
@@ -120,71 +177,6 @@ public class HotelRepository {
     }
 
     /**
-     * Updates an existing hotel's information.
-     *
-     * @param hotel the hotel containing the updated information
-     * @return true if a row is affected, false otherwise
-     * @throws DatabaseException if the update fails
-     */
-    public boolean update(Hotel hotel) {
-
-        String sql = """
-                UPDATE hotel
-                SET Name = ?,
-                    Country = ?,
-                    Region = ?,
-                    City = ?,
-                    Street = ?,
-                    StarRating = ?
-                WHERE HotelID = ?
-                """;
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setString(1, hotel.name());
-            statement.setString(2, hotel.country());
-            statement.setString(3, hotel.region());
-            statement.setString(4, hotel.city());
-            statement.setString(5, hotel.street());
-            statement.setObject(6, hotel.starRating(), Types.TINYINT);
-            statement.setInt(7, hotel.hotelId());
-
-            return statement.executeUpdate() > 0;
-
-        } catch (SQLException e) {
-            throw new DatabaseException("Failed to update hotel.", e);
-        }
-    }
-
-    /**
-     * Deletes a hotel by its unique ID.
-     *
-     * @param hotelId the ID of the hotel to delete
-     * @return true if the hotel is deleted, false if not found
-     * @throws DatabaseException if the deletion fails,
-     *         including foreign key constraint violations
-     */
-    public boolean delete(int hotelId) {
-
-        String sql = """
-                DELETE FROM hotel
-                WHERE HotelID = ?
-                """;
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setInt(1, hotelId);
-
-            return statement.executeUpdate() > 0;
-
-        } catch (SQLException e) {
-            throw new DatabaseException("Failed to delete hotel.", e);
-        }
-    }
-
-    /**
      * Searches for hotels by name and city using partial matching.
      *
      * @param name the non-null hotel name search term,
@@ -194,7 +186,7 @@ public class HotelRepository {
      * @return a list of matching hotels
      * @throws DatabaseException if the search fails
      */
-    public List<Hotel> search(String name, String city) {
+    public List<Hotel> search (String name, String city) {
 
         String sql = """
                 SELECT *
@@ -233,8 +225,7 @@ public class HotelRepository {
      * @return a Hotel object containing the retrieved data
      * @throws SQLException if a column cannot be retrieved
      */
-    private Hotel mapRow(ResultSet rs) throws SQLException {
-
+    private Hotel mapRow (ResultSet rs) throws SQLException {
         return new Hotel(
                 rs.getInt("HotelID"),
                 rs.getString("Name"),

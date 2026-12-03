@@ -9,5 +9,4 @@ public record RoomType(
         String description,
         int maxOccupancy,
         BigDecimal basePrice
-) {
-}
+) {}

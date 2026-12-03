@@ -5,26 +5,22 @@ import java.io.InputStream;
 import java.util.Properties;
 
 public final class DatabaseConfig {
-
     private static final Properties properties = new Properties();
 
     static {
         try (InputStream input = DatabaseConfig.class.getResourceAsStream("/config/database.properties")) {
 
-            if (input == null) {
+            if (input == null)
                 throw new IllegalStateException("Database configuration file not found.");
-            }
 
             properties.load(input);
 
         } catch (IOException e) {
-            throw new IllegalStateException(
-                    "Failed to load database configuration.", e);
+            throw new IllegalStateException("Failed to load database configuration.", e);
         }
     }
 
-    private DatabaseConfig() {
-    }
+    private DatabaseConfig() {}
 
     public static String getUrl () {
         return properties.getProperty("db.url");

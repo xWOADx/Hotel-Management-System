@@ -28,93 +28,29 @@ public final class ApplicationContext {
      * Initializes all repositories and injects them
      * into their corresponding services.
      */
-    public ApplicationContext() {
-
+    public ApplicationContext () {
         // Repository initialization
-        StatisticsRepository statisticsRepository =
-                new StatisticsRepository();
-
-        this.settingsService = new SettingsService();
-
-        this.statisticsService =
-                new StatisticsService(statisticsRepository);
-
-        HotelRepository hotelRepository =
-                new HotelRepository();
-
-        HotelPhoneRepository hotelPhoneRepository =
-                new HotelPhoneRepository();
-
-        RoomTypeRepository roomTypeRepository =
-                new RoomTypeRepository();
-
-        RoomRepository roomRepository =
-                new RoomRepository();
-
-        GuestRepository guestRepository =
-                new GuestRepository();
-
-        ReservationRepository reservationRepository =
-                new ReservationRepository();
-
-        ReservationRoomRepository reservationRoomRepository =
-                new ReservationRoomRepository();
-
-        PaymentRepository paymentRepository =
-                new PaymentRepository();
-
-        EmployeeRepository employeeRepository =
-                new EmployeeRepository();
+        StatisticsRepository statisticsRepository = new StatisticsRepository();
+        HotelRepository hotelRepository = new HotelRepository();
+        HotelPhoneRepository hotelPhoneRepository = new HotelPhoneRepository();
+        RoomTypeRepository roomTypeRepository = new RoomTypeRepository();
+        RoomRepository roomRepository = new RoomRepository();
+        GuestRepository guestRepository = new GuestRepository();
+        ReservationRepository reservationRepository = new ReservationRepository();
+        ReservationRoomRepository reservationRoomRepository = new ReservationRoomRepository();
+        PaymentRepository paymentRepository = new PaymentRepository();
+        EmployeeRepository employeeRepository = new EmployeeRepository();
 
         // Service initialization
-
-        hotelService = new HotelService(
-                hotelRepository,
-                hotelPhoneRepository,
-                roomRepository,
-                roomTypeRepository,
-                employeeRepository,
-                reservationRepository
-        );
-
-        roomTypeService = new RoomTypeService(
-                roomTypeRepository,
-                hotelRepository,
-                roomRepository
-        );
-
-        roomService = new RoomService(
-                roomRepository,
-                hotelRepository,
-                roomTypeRepository,
-                reservationRepository,
-                reservationRoomRepository
-        );
-
-        guestService = new GuestService(
-                guestRepository,
-                reservationRepository
-        );
-
-        reservationService = new ReservationService(
-                reservationRepository,
-                reservationRoomRepository,
-                roomRepository,
-                hotelRepository,
-                guestRepository,
-                paymentRepository,
-                roomTypeRepository
-        );
-
-        paymentService = new PaymentService(
-                paymentRepository,
-                reservationRepository
-        );
-
-        employeeService = new EmployeeService(
-                employeeRepository,
-                hotelRepository
-        );
+        hotelService = new HotelService(hotelRepository, hotelPhoneRepository, roomRepository, roomTypeRepository, employeeRepository, reservationRepository);
+        roomTypeService = new RoomTypeService(roomTypeRepository, hotelRepository, roomRepository);
+        roomService = new RoomService (roomRepository, hotelRepository, roomTypeRepository, reservationRepository, reservationRoomRepository);
+        guestService = new GuestService(guestRepository, reservationRepository);
+        reservationService = new ReservationService(reservationRepository, reservationRoomRepository, roomRepository, hotelRepository, guestRepository, paymentRepository, roomTypeRepository);
+        paymentService = new PaymentService(paymentRepository, reservationRepository);
+        employeeService = new EmployeeService(employeeRepository, hotelRepository);
+        settingsService = new SettingsService();
+        statisticsService = new StatisticsService(statisticsRepository);
     }
 
     /**
@@ -122,7 +58,7 @@ public final class ApplicationContext {
      *
      * @return the hotel service
      */
-    public HotelService getHotelService() {
+    public HotelService getHotelService () {
         return hotelService;
     }
 
@@ -131,7 +67,7 @@ public final class ApplicationContext {
      *
      * @return the room type service
      */
-    public RoomTypeService getRoomTypeService() {
+    public RoomTypeService getRoomTypeService () {
         return roomTypeService;
     }
 
@@ -140,7 +76,7 @@ public final class ApplicationContext {
      *
      * @return the room service
      */
-    public RoomService getRoomService() {
+    public RoomService getRoomService () {
         return roomService;
     }
 
@@ -149,7 +85,7 @@ public final class ApplicationContext {
      *
      * @return the guest service
      */
-    public GuestService getGuestService() {
+    public GuestService getGuestService () {
         return guestService;
     }
 
@@ -158,8 +94,7 @@ public final class ApplicationContext {
      *
      * @return the settings service
      */
-    public SettingsService getSettingsService() {
-
+    public SettingsService getSettingsService () {
         return settingsService;
     }
 
@@ -168,8 +103,7 @@ public final class ApplicationContext {
      *
      * @return the statistics service
      */
-    public StatisticsService getStatisticsService() {
-
+    public StatisticsService getStatisticsService () {
         return statisticsService;
     }
 
@@ -178,7 +112,7 @@ public final class ApplicationContext {
      *
      * @return the reservation service
      */
-    public ReservationService getReservationService() {
+    public ReservationService getReservationService () {
         return reservationService;
     }
 
@@ -187,7 +121,7 @@ public final class ApplicationContext {
      *
      * @return the payment service
      */
-    public PaymentService getPaymentService() {
+    public PaymentService getPaymentService () {
         return paymentService;
     }
 
@@ -196,7 +130,7 @@ public final class ApplicationContext {
      *
      * @return the employee service
      */
-    public EmployeeService getEmployeeService() {
+    public EmployeeService getEmployeeService () {
         return employeeService;
     }
 }

@@ -13,7 +13,6 @@ import java.util.Optional;
  * Provides database access operations for guests.
  */
 public class GuestRepository {
-
     /**
      * Inserts a new guest into the database.
      *
@@ -21,8 +20,7 @@ public class GuestRepository {
      * @return the generated guest ID
      * @throws DatabaseException if the insertion fails
      */
-    public int insert(Guest guest) {
-
+    public int insert (Guest guest) {
         String sql = """
                 INSERT INTO guest
                 (FirstName, LastName, Email, PhoneNumber, IDNumber)
@@ -56,79 +54,13 @@ public class GuestRepository {
     }
 
     /**
-     * Retrieves a guest by their unique identifier.
-     *
-     * @param guestId the guest identifier
-     * @return the matching guest, if present
-     * @throws DatabaseException if the retrieval fails
-     */
-    public Optional<Guest> findById(int guestId) {
-
-        String sql = """
-                SELECT *
-                FROM guest
-                WHERE GuestID = ?
-                """;
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setInt(1, guestId);
-
-            try (ResultSet rs = statement.executeQuery()) {
-
-                if (rs.next()) {
-                    return Optional.of(mapRow(rs));
-                }
-
-                return Optional.empty();
-            }
-
-        } catch (SQLException e) {
-            throw new DatabaseException("Failed to retrieve guest.", e);
-        }
-    }
-
-    /**
-     * Retrieves all guests from the database.
-     *
-     * @return a list of all guests
-     * @throws DatabaseException if the retrieval fails
-     */
-    public List<Guest> findAll() {
-
-        String sql = """
-                SELECT *
-                FROM guest
-                ORDER BY GuestID
-                """;
-
-        List<Guest> guests = new ArrayList<>();
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet rs = statement.executeQuery()) {
-
-            while (rs.next()) {
-                guests.add(mapRow(rs));
-            }
-
-            return guests;
-
-        } catch (SQLException e) {
-            throw new DatabaseException("Failed to retrieve guests.", e);
-        }
-    }
-
-    /**
      * Updates an existing guest's information.
      *
      * @param guest the updated guest information
      * @return true if a record is affected
      * @throws DatabaseException if the update fails
      */
-    public boolean update(Guest guest) {
-
+    public boolean update (Guest guest) {
         String sql = """
                 UPDATE guest
                 SET FirstName = ?,
@@ -163,8 +95,7 @@ public class GuestRepository {
      * @return true if the guest is deleted
      * @throws DatabaseException if the deletion fails
      */
-    public boolean delete(int guestId) {
-
+    public boolean delete (int guestId) {
         String sql = """
                 DELETE FROM guest
                 WHERE GuestID = ?
@@ -183,6 +114,69 @@ public class GuestRepository {
     }
 
     /**
+     * Retrieves a guest by their unique identifier.
+     *
+     * @param guestId the guest identifier
+     * @return the matching guest, if present
+     * @throws DatabaseException if the retrieval fails
+     */
+    public Optional<Guest> findById (int guestId) {
+        String sql = """
+                SELECT *
+                FROM guest
+                WHERE GuestID = ?
+                """;
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, guestId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+
+                if (rs.next()) {
+                    return Optional.of(mapRow(rs));
+                }
+
+                return Optional.empty();
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to retrieve guest.", e);
+        }
+    }
+
+    /**
+     * Retrieves all guests from the database.
+     *
+     * @return a list of all guests
+     * @throws DatabaseException if the retrieval fails
+     */
+    public List<Guest> findAll () {
+        String sql = """
+                SELECT *
+                FROM guest
+                ORDER BY GuestID
+                """;
+
+        List<Guest> guests = new ArrayList<>();
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet rs = statement.executeQuery()) {
+
+            while (rs.next()) {
+                guests.add(mapRow(rs));
+            }
+
+            return guests;
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to retrieve guests.", e);
+        }
+    }
+
+    /**
      * Searches guests by first name, last name,
      * full name and identity number.
      *
@@ -191,8 +185,7 @@ public class GuestRepository {
      * @return a list of matching guests
      * @throws DatabaseException if the search fails
      */
-    public List<Guest> search(String name, String idNumber) {
-
+    public List<Guest> search (String name, String idNumber) {
         String sql = """
                 SELECT *
                 FROM guest
@@ -238,15 +231,7 @@ public class GuestRepository {
      * @return the mapped guest record
      * @throws SQLException if a column cannot be retrieved
      */
-    private Guest mapRow(ResultSet rs) throws SQLException {
-
-        return new Guest(
-                rs.getInt("GuestID"),
-                rs.getString("FirstName"),
-                rs.getString("LastName"),
-                rs.getString("Email"),
-                rs.getString("PhoneNumber"),
-                rs.getString("IDNumber")
-        );
+    private Guest mapRow (ResultSet rs) throws SQLException {
+        return new Guest(rs.getInt("GuestID"), rs.getString("FirstName"), rs.getString("LastName"), rs.getString("Email"), rs.getString("PhoneNumber"), rs.getString("IDNumber"));
     }
 }

@@ -26,10 +26,7 @@ public final class MainMenu {
      * @param context the initialized application context
      * @param input the shared console input handler
      */
-    public MainMenu(
-            ApplicationContext context,
-            ConsoleInput input) {
-
+    public MainMenu (ApplicationContext context, ConsoleInput input) {
         this.input = input;
 
         this.hotelMenu = new HotelMenu(
@@ -66,8 +63,7 @@ public final class MainMenu {
      * Displays the main menu and processes user
      * selections until the application is closed.
      */
-    public void show() {
-
+    public void show () {
         while (true) {
 
             ConsoleOutput.header(

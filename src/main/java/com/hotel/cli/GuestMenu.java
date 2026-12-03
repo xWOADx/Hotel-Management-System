@@ -23,10 +23,7 @@ public final class GuestMenu {
      * @param guestService the guest management service
      * @param input the shared console input handler
      */
-    public GuestMenu(
-            GuestService guestService,
-            ConsoleInput input) {
-
+    public GuestMenu (GuestService guestService, ConsoleInput input) {
         this.guestService = guestService;
         this.input = input;
     }
@@ -35,8 +32,7 @@ public final class GuestMenu {
      * Displays the guest management menu and processes
      * user selections until the user returns.
      */
-    public void show() {
-
+    public void show () {
         while (true) {
 
             ConsoleOutput.header("GUEST MANAGEMENT");
@@ -83,8 +79,7 @@ public final class GuestMenu {
     /**
      * Reads guest information and registers a new guest.
      */
-    private void createGuest() {
-
+    private void createGuest () {
         ConsoleOutput.header("REGISTER GUEST");
 
         Guest guest = readGuest(0);
@@ -98,8 +93,7 @@ public final class GuestMenu {
     /**
      * Displays all registered guests.
      */
-    private void displayAllGuests() {
-
+    private void displayAllGuests () {
         ConsoleOutput.header("ALL GUESTS");
 
         ConsoleOutput.printList(
@@ -110,8 +104,7 @@ public final class GuestMenu {
      * Displays a guest's information and all reservations
      * associated with that guest.
      */
-    private void displayGuestDetails() {
-
+    private void displayGuestDetails () {
         ConsoleOutput.header("GUEST DETAILS");
 
         int guestId = input.readInt("Guest ID");
@@ -138,8 +131,7 @@ public final class GuestMenu {
     /**
      * Reads updated information for an existing guest.
      */
-    private void updateGuest() {
-
+    private void updateGuest () {
         ConsoleOutput.header("UPDATE GUEST");
 
         int guestId = input.readInt("Guest ID");
@@ -167,8 +159,7 @@ public final class GuestMenu {
     /**
      * Deletes an existing guest after user confirmation.
      */
-    private void deleteGuest() {
-
+    private void deleteGuest () {
         ConsoleOutput.header("DELETE GUEST");
 
         int guestId = input.readInt("Guest ID");
@@ -189,8 +180,7 @@ public final class GuestMenu {
      * Searches for guests using optional name
      * and identification number filters.
      */
-    private void searchGuests() {
-
+    private void searchGuests () {
         ConsoleOutput.header("SEARCH GUESTS");
 
         String name = input.readString(
@@ -209,8 +199,7 @@ public final class GuestMenu {
      * @param guestId the existing guest ID, or zero for creation
      * @return the guest containing the entered information
      */
-    private Guest readGuest(int guestId) {
-
+    private Guest readGuest (int guestId) {
         String firstName = input.readString("First name");
 
         String lastName = input.readString("Last name");

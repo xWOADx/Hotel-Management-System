@@ -7,22 +7,19 @@ import java.util.Optional;
  * Provides reusable console output and formatting methods.
  */
 public final class ConsoleOutput {
-
     private static final String SEPARATOR = "=".repeat(60);
 
     /**
      * Prevents instantiation of this utility class.
      */
-    private ConsoleOutput() {
-    }
+    private ConsoleOutput () {}
 
     /**
      * Displays a formatted section heading.
      *
      * @param title the section title
      */
-    public static void header(String title) {
-
+    public static void header (String title) {
         System.out.println();
         separator();
         System.out.println(title);
@@ -32,8 +29,7 @@ public final class ConsoleOutput {
     /**
      * Displays a horizontal separator.
      */
-    public static void separator() {
-
+    public static void separator () {
         System.out.println(SEPARATOR);
     }
 
@@ -42,8 +38,7 @@ public final class ConsoleOutput {
      *
      * @param message the success message
      */
-    public static void success(String message) {
-
+    public static void success (String message) {
         System.out.println("[SUCCESS] " + message);
     }
 
@@ -52,8 +47,7 @@ public final class ConsoleOutput {
      *
      * @param message the error message
      */
-    public static void error(String message) {
-
+    public static void error (String message) {
         System.out.println("[ERROR] " + message);
     }
 
@@ -62,8 +56,7 @@ public final class ConsoleOutput {
      *
      * @param message the informational message
      */
-    public static void info(String message) {
-
+    public static void info (String message) {
         System.out.println("[INFO] " + message);
     }
 
@@ -72,8 +65,7 @@ public final class ConsoleOutput {
      *
      * @param record the record to display
      */
-    public static void printRecord(Object record) {
-
+    public static void printRecord (Object record) {
         System.out.println(record);
     }
 
@@ -83,8 +75,7 @@ public final class ConsoleOutput {
      * @param records the records to display
      * @param <T> the record type
      */
-    public static <T> void printList(List<T> records) {
-
+    public static <T> void printList (List<T> records) {
         if (records.isEmpty()) {
 
             info("No records found.");
@@ -107,9 +98,7 @@ public final class ConsoleOutput {
      * @param record the optional record
      * @param <T> the record type
      */
-    public static <T> void printOptional(
-            Optional<T> record) {
-
+    public static <T> void printOptional (Optional<T> record) {
         if (record.isPresent()) {
 
             printRecord(record.get());
@@ -126,9 +115,7 @@ public final class ConsoleOutput {
      * @param result whether the operation affected a record
      * @param successMessage the message displayed on success
      */
-    public static void printResult(
-            boolean result, String successMessage) {
-
+    public static void printResult (boolean result, String successMessage) {
         if (result) {
 
             success(successMessage);

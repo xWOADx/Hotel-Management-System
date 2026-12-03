@@ -15,7 +15,6 @@ import java.util.Set;
  * contact number management and relationship retrieval.
  */
 public class HotelService {
-
     private final HotelRepository hotelRepository;
     private final HotelPhoneRepository hotelPhoneRepository;
     private final RoomRepository roomRepository;
@@ -33,14 +32,7 @@ public class HotelService {
      * @param employeeRepository the employee repository
      * @param reservationRepository the reservation repository
      */
-    public HotelService(
-            HotelRepository hotelRepository,
-            HotelPhoneRepository hotelPhoneRepository,
-            RoomRepository roomRepository,
-            RoomTypeRepository roomTypeRepository,
-            EmployeeRepository employeeRepository,
-            ReservationRepository reservationRepository) {
-
+    public HotelService (HotelRepository hotelRepository, HotelPhoneRepository hotelPhoneRepository, RoomRepository roomRepository, RoomTypeRepository roomTypeRepository, EmployeeRepository employeeRepository, ReservationRepository reservationRepository) {
         this.hotelRepository = hotelRepository;
         this.hotelPhoneRepository = hotelPhoneRepository;
         this.roomRepository = roomRepository;
@@ -57,8 +49,7 @@ public class HotelService {
      * @return the generated hotel ID
      * @throws ValidationException if the input is invalid
      */
-    public int create(Hotel hotel, List<String> phoneNumbers) {
-
+    public int create (Hotel hotel, List<String> phoneNumbers) {
         validateHotel(hotel);
 
         ValidationUtils.requireNonNull(
@@ -104,8 +95,7 @@ public class HotelService {
      * @param hotelId the ID of the hotel
      * @return an Optional containing the hotel if found
      */
-    public Optional<Hotel> findById(int hotelId) {
-
+    public Optional<Hotel> findById (int hotelId) {
         ValidationUtils.requirePositiveId(hotelId, "Hotel ID");
 
         return hotelRepository.findById(hotelId);
@@ -116,8 +106,7 @@ public class HotelService {
      *
      * @return a list of all hotels
      */
-    public List<Hotel> findAll() {
-
+    public List<Hotel> findAll () {
         return hotelRepository.findAll();
     }
 
@@ -128,8 +117,7 @@ public class HotelService {
      * @return true if a row is affected, false otherwise
      * @throws ValidationException if the input is invalid
      */
-    public boolean update(Hotel hotel) {
-
+    public boolean update (Hotel hotel) {
         validateHotel(hotel);
 
         ValidationUtils.requirePositiveId(
@@ -146,8 +134,7 @@ public class HotelService {
      * @return true if the hotel is deleted, false if not found
      * @throws ValidationException if associated records exist
      */
-    public boolean delete(int hotelId) {
-
+    public boolean delete (int hotelId) {
         ValidationUtils.requirePositiveId(hotelId, "Hotel ID");
 
         if (hotelRepository.findById(hotelId).isEmpty()) {
@@ -188,8 +175,7 @@ public class HotelService {
      * @param city the optional city search term
      * @return a list of matching hotels
      */
-    public List<Hotel> search(String name, String city) {
-
+    public List<Hotel> search (String name, String city) {
         return hotelRepository.search(
                 ValidationUtils.normalizeSearchTerm(name),
                 ValidationUtils.normalizeSearchTerm(city)
@@ -202,8 +188,7 @@ public class HotelService {
      * @param hotelId the ID of the hotel
      * @return a list of hotel contact numbers
      */
-    public List<HotelPhone> getPhoneNumbers(int hotelId) {
-
+    public List<HotelPhone> getPhoneNumbers (int hotelId) {
         ValidationUtils.requirePositiveId(hotelId, "Hotel ID");
 
         return hotelPhoneRepository.findByHotelId(hotelId);
@@ -218,9 +203,7 @@ public class HotelService {
      * @throws ValidationException if the input is invalid
      *         or the number already exists
      */
-    public boolean addPhoneNumber(int hotelId,
-                                  String phoneNumber) {
-
+    public boolean addPhoneNumber (int hotelId, String phoneNumber) {
         ValidationUtils.requirePositiveId(hotelId, "Hotel ID");
         ValidationUtils.requirePhoneNumber(phoneNumber);
 
@@ -247,10 +230,7 @@ public class HotelService {
      * @throws ValidationException if the input is invalid
      *         or the replacement number already exists
      */
-    public boolean updatePhoneNumber(int hotelId,
-                                     String oldPhoneNumber,
-                                     String newPhoneNumber) {
-
+    public boolean updatePhoneNumber (int hotelId, String oldPhoneNumber, String newPhoneNumber) {
         ValidationUtils.requirePositiveId(hotelId, "Hotel ID");
         ValidationUtils.requireText(
                 oldPhoneNumber, "Old phone number", 20);
@@ -277,9 +257,7 @@ public class HotelService {
      * @return true if the number is deleted, false if not found
      * @throws ValidationException if it is the last contact number
      */
-    public boolean deletePhoneNumber(int hotelId,
-                                     String phoneNumber) {
-
+    public boolean deletePhoneNumber (int hotelId, String phoneNumber) {
         ValidationUtils.requirePositiveId(hotelId, "Hotel ID");
         ValidationUtils.requireText(
                 phoneNumber, "Phone number", 20);
@@ -306,10 +284,8 @@ public class HotelService {
      * @param hotelId the ID of the hotel
      * @return a list of associated rooms
      */
-    public List<Room> getRooms(int hotelId) {
-
+    public List<Room> getRooms (int hotelId) {
         ValidationUtils.requirePositiveId(hotelId, "Hotel ID");
-
         return roomRepository.findByHotelId(hotelId);
     }
 
@@ -319,10 +295,8 @@ public class HotelService {
      * @param hotelId the ID of the hotel
      * @return a list of associated room types
      */
-    public List<RoomType> getRoomTypes(int hotelId) {
-
+    public List<RoomType> getRoomTypes (int hotelId) {
         ValidationUtils.requirePositiveId(hotelId, "Hotel ID");
-
         return roomTypeRepository.findByHotelId(hotelId);
     }
 
@@ -332,10 +306,8 @@ public class HotelService {
      * @param hotelId the ID of the hotel
      * @return a list of associated employees
      */
-    public List<Employee> getEmployees(int hotelId) {
-
+    public List<Employee> getEmployees (int hotelId) {
         ValidationUtils.requirePositiveId(hotelId, "Hotel ID");
-
         return employeeRepository.findByHotelId(hotelId);
     }
 
@@ -345,10 +317,8 @@ public class HotelService {
      * @param hotelId the ID of the hotel
      * @return a list of associated reservations
      */
-    public List<Reservation> getReservations(int hotelId) {
-
+    public List<Reservation> getReservations (int hotelId) {
         ValidationUtils.requirePositiveId(hotelId, "Hotel ID");
-
         return reservationRepository.findByHotelId(hotelId);
     }
 
@@ -358,8 +328,7 @@ public class HotelService {
      * @param hotelId the ID of the hotel
      * @throws ValidationException if the hotel does not exist
      */
-    private void requireHotelExists(int hotelId) {
-
+    private void requireHotelExists (int hotelId) {
         if (hotelRepository.findById(hotelId).isEmpty()) {
             throw new ValidationException("Hotel does not exist.");
         }
@@ -371,30 +340,22 @@ public class HotelService {
      * @param hotel the hotel to validate
      * @throws ValidationException if an attribute is invalid
      */
-    private void validateHotel(Hotel hotel) {
-
+    private void validateHotel (Hotel hotel) {
         ValidationUtils.requireNonNull(hotel, "Hotel");
 
-        ValidationUtils.requireText(
-                hotel.name(), "Hotel name", 255);
+        ValidationUtils.requireText(hotel.name(), "Hotel name", 255);
 
-        ValidationUtils.requireText(
-                hotel.country(), "Country", 60);
+        ValidationUtils.requireText(hotel.country(), "Country", 60);
 
-        ValidationUtils.requireText(
-                hotel.region(), "Region", 60);
+        ValidationUtils.requireText(hotel.region(), "Region", 60);
 
-        ValidationUtils.requireText(
-                hotel.city(), "City", 60);
+        ValidationUtils.requireText(hotel.city(), "City", 60);
 
-        ValidationUtils.requireText(
-                hotel.street(), "Street", 60);
+        ValidationUtils.requireText(hotel.street(), "Street", 60);
 
-        if (hotel.starRating() != null) {
+        if (hotel.starRating() != null)
+            ValidationUtils.requireRange(hotel.starRating(), "Star rating", 1, 5);
 
-            ValidationUtils.requireRange(
-                    hotel.starRating(), "Star rating", 1, 5);
-        }
     }
 
     /**
@@ -402,8 +363,7 @@ public class HotelService {
      *
      * @return all hotel phone records
      */
-    public List<HotelPhone> getAllPhoneNumbers() {
-
+    public List<HotelPhone> getAllPhoneNumbers () {
         return hotelPhoneRepository.findAll();
     }
 }
