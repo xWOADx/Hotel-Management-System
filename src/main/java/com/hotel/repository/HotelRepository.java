@@ -119,7 +119,6 @@ public class HotelRepository {
      * @throws DatabaseException if the retrieval fails
      */
     public Optional<Hotel> findById (int hotelId) {
-
         String sql = """
                 SELECT *
                 FROM hotel
@@ -152,7 +151,6 @@ public class HotelRepository {
      * @throws DatabaseException if the retrieval fails
      */
     public List<Hotel> findAll () {
-
         String sql = """
                 SELECT *
                 FROM hotel

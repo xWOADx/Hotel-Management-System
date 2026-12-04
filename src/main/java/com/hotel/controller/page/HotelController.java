@@ -57,8 +57,7 @@ public final class HotelController {
 
         this.data = context.getApplicationData();
 
-        this.service = context.getApplicationContext()
-                .getHotelService();
+        this.service = context.getApplicationContext().getHotelService();
 
         this.details = new HotelDetailsPane(context);
 
@@ -333,13 +332,10 @@ public final class HotelController {
      *
      * @param hotels the records to display
      */
-    private void displayHotels(List<Hotel> hotels) {
+    private void displayHotels (List<Hotel> hotels) {
+        Hotel selected = table.getSelectionModel().getSelectedItem();
 
-        Hotel selected = table.getSelectionModel()
-                .getSelectedItem();
-
-        int selectedId = selected == null
-                ? -1 : selected.hotelId();
+        int selectedId = selected == null ? -1 : selected.hotelId();
 
         table.getItems().setAll(hotels);
 
@@ -533,7 +529,7 @@ public final class HotelController {
      *
      * @return the page root
      */
-    public Node getRoot() {
+    public Node getRoot () {
 
         return root;
     }

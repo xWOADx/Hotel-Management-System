@@ -17,7 +17,6 @@ import java.util.Optional;
  * searching and relationship retrieval.
  */
 public class RoomTypeService {
-
     private final RoomTypeRepository roomTypeRepository;
     private final HotelRepository hotelRepository;
     private final RoomRepository roomRepository;
@@ -29,16 +28,13 @@ public class RoomTypeService {
      * @param hotelRepository the hotel repository
      * @param roomRepository the room repository
      */
-    public RoomTypeService(
-            RoomTypeRepository roomTypeRepository,
-            HotelRepository hotelRepository,
-            RoomRepository roomRepository) {
-
+    public RoomTypeService (RoomTypeRepository roomTypeRepository, HotelRepository hotelRepository, RoomRepository roomRepository) {
         this.roomTypeRepository = roomTypeRepository;
         this.hotelRepository = hotelRepository;
         this.roomRepository = roomRepository;
     }
 
+    // ---------------------------------------------- Room Type CURD
     /**
      * Creates a new room type.
      *
@@ -46,37 +42,12 @@ public class RoomTypeService {
      * @return the generated room type ID
      * @throws ValidationException if the input is invalid
      */
-    public int create(RoomType roomType) {
-
+    public int create (RoomType roomType) {
         RoomType normalized = validateAndNormalize(roomType);
 
         requireHotelExists(normalized.hotelId());
 
         return roomTypeRepository.insert(normalized);
-    }
-
-    /**
-     * Retrieves a room type by its unique ID.
-     *
-     * @param roomTypeId the ID of the room type
-     * @return an Optional containing the room type if found
-     */
-    public Optional<RoomType> findById(int roomTypeId) {
-
-        ValidationUtils.requirePositiveId(
-                roomTypeId, "Room type ID");
-
-        return roomTypeRepository.findById(roomTypeId);
-    }
-
-    /**
-     * Retrieves all room types.
-     *
-     * @return a list of all room types
-     */
-    public List<RoomType> findAll() {
-
-        return roomTypeRepository.findAll();
     }
 
     /**
@@ -87,29 +58,20 @@ public class RoomTypeService {
      * @throws ValidationException if the input is invalid
      *         or an invalid hotel reassignment is attempted
      */
-    public boolean update(RoomType roomType) {
-
+    public boolean update (RoomType roomType) {
         RoomType normalized = validateAndNormalize(roomType);
 
-        ValidationUtils.requirePositiveId(
-                normalized.roomTypeId(), "Room type ID");
+        ValidationUtils.requirePositiveId(normalized.roomTypeId(), "Room type ID");
 
-        Optional<RoomType> existing =
-                roomTypeRepository.findById(normalized.roomTypeId());
+        Optional<RoomType> existing = roomTypeRepository.findById(normalized.roomTypeId());
 
-        if (existing.isEmpty()) {
+        if (existing.isEmpty())
             return false;
-        }
 
         requireHotelExists(normalized.hotelId());
 
-        if (existing.get().hotelId() != normalized.hotelId()
-                && !roomRepository.findByRoomTypeId(
-                normalized.roomTypeId()).isEmpty()) {
-
-            throw new ValidationException(
-                    "Cannot change the hotel of a room type "
-                            + "that has associated rooms.");
+        if (existing.get().hotelId() != normalized.hotelId() && !roomRepository.findByRoomTypeId(normalized.roomTypeId()).isEmpty()) {
+            throw new ValidationException("Cannot change the hotel of a room type that has associated rooms.");
         }
 
         return roomTypeRepository.update(normalized);
@@ -122,19 +84,35 @@ public class RoomTypeService {
      * @return true if deleted, false if not found
      * @throws ValidationException if associated rooms exist
      */
-    public boolean delete(int roomTypeId) {
+    public boolean delete (int roomTypeId) {
+        ValidationUtils.requirePositiveId(roomTypeId, "Room type ID");
 
-        ValidationUtils.requirePositiveId(
-                roomTypeId, "Room type ID");
-
-        if (!roomRepository.findByRoomTypeId(
-                roomTypeId).isEmpty()) {
-
-            throw new ValidationException(
-                    "Cannot delete a room type with associated rooms.");
+        if (!roomRepository.findByRoomTypeId(roomTypeId).isEmpty()) {
+            throw new ValidationException("Cannot delete a room type with associated rooms.");
         }
 
         return roomTypeRepository.delete(roomTypeId);
+    }
+
+    /**
+     * Retrieves a room type by its unique ID.
+     *
+     * @param roomTypeId the ID of the room type
+     * @return an Optional containing the room type if found
+     */
+    public Optional<RoomType> findById (int roomTypeId) {
+        ValidationUtils.requirePositiveId(roomTypeId, "Room type ID");
+
+        return roomTypeRepository.findById(roomTypeId);
+    }
+
+    /**
+     * Retrieves all room types.
+     *
+     * @return a list of all room types
+     */
+    public List<RoomType> findAll () {
+        return roomTypeRepository.findAll();
     }
 
     /**
@@ -144,31 +122,23 @@ public class RoomTypeService {
      * @param typeName the optional room type name search term
      * @return a list of matching room types
      */
-    public List<RoomType> search(Integer hotelId,
-                                 String typeName) {
-
+    public List<RoomType> search (Integer hotelId, String typeName) {
         if (hotelId != null) {
-
-            ValidationUtils.requirePositiveId(
-                    hotelId, "Hotel ID");
+            ValidationUtils.requirePositiveId(hotelId, "Hotel ID");
         }
 
-        return roomTypeRepository.search(
-                hotelId,
-                ValidationUtils.normalizeSearchTerm(typeName)
-        );
+        return roomTypeRepository.search(hotelId, ValidationUtils.normalizeSearchTerm(typeName));
     }
 
+    // ---------------------------------------------- Statistic
     /**
      * Retrieves all rooms associated with a room type.
      *
      * @param roomTypeId the ID of the room type
      * @return a list of associated rooms
      */
-    public List<Room> getRooms(int roomTypeId) {
-
-        ValidationUtils.requirePositiveId(
-                roomTypeId, "Room type ID");
+    public List<Room> getRooms (int roomTypeId) {
+        ValidationUtils.requirePositiveId(roomTypeId, "Room type ID");
 
         return roomRepository.findByRoomTypeId(roomTypeId);
     }
@@ -179,29 +149,20 @@ public class RoomTypeService {
      * @param roomTypeId the ID of the room type
      * @return an Optional containing the associated hotel
      */
-    public Optional<Hotel> getHotel(int roomTypeId) {
-
-        ValidationUtils.requirePositiveId(
-                roomTypeId, "Room type ID");
-
-        return roomTypeRepository.findById(roomTypeId)
-                .flatMap(roomType ->
-                        hotelRepository.findById(roomType.hotelId()));
+    public Optional<Hotel> getHotel (int roomTypeId) {
+        return findById(roomTypeId).flatMap(roomType -> hotelRepository.findById(roomType.hotelId()));
     }
 
+    // ---------------------------------------------- Internal Helpers
     /**
      * Ensures that a hotel exists in the database.
      *
      * @param hotelId the ID of the hotel
      * @throws ValidationException if the hotel does not exist
      */
-    private void requireHotelExists(int hotelId) {
-
+    private void requireHotelExists (int hotelId) {
         if (hotelRepository.findById(hotelId).isEmpty()) {
-
-            throw new ValidationException(
-                    "Hotel does not exist.");
-        }
+            throw new ValidationException("Hotel does not exist.");}
     }
 
     /**
@@ -212,38 +173,15 @@ public class RoomTypeService {
      * @return the validated and normalized room type
      * @throws ValidationException if an attribute is invalid
      */
-    private RoomType validateAndNormalize(RoomType roomType) {
+    private RoomType validateAndNormalize (RoomType roomType) {
+        ValidationUtils.requireNonNull(roomType, "Room type");
+        ValidationUtils.requirePositiveId(roomType.hotelId(), "Hotel ID");
+        ValidationUtils.requireText(roomType.typeName(), "Type name", 100);
+        String description = ValidationUtils.normalizeOptionalText(roomType.description());
+        ValidationUtils.validateLength(description, "Description", 255);
+        ValidationUtils.requireRange(roomType.maxOccupancy(), "Maximum occupancy", 1, 255);
+        ValidationUtils.requireMoney(roomType.basePrice(), "Base price");
 
-        ValidationUtils.requireNonNull(
-                roomType, "Room type");
-
-        ValidationUtils.requirePositiveId(
-                roomType.hotelId(), "Hotel ID");
-
-        ValidationUtils.requireText(
-                roomType.typeName(), "Type name", 100);
-
-        String description =
-                ValidationUtils.normalizeOptionalText(
-                        roomType.description());
-
-        ValidationUtils.validateLength(
-                description, "Description", 255);
-
-        ValidationUtils.requireRange(
-                roomType.maxOccupancy(),
-                "Maximum occupancy", 1, 255);
-
-        ValidationUtils.requireMoney(
-                roomType.basePrice(), "Base price");
-
-        return new RoomType(
-                roomType.roomTypeId(),
-                roomType.hotelId(),
-                roomType.typeName(),
-                description,
-                roomType.maxOccupancy(),
-                roomType.basePrice()
-        );
+        return new RoomType(roomType.roomTypeId(), roomType.hotelId(), roomType.typeName(), description, roomType.maxOccupancy(), roomType.basePrice());
     }
 }

@@ -15,7 +15,6 @@ import java.util.Optional;
  * searching and hotel relationship retrieval.
  */
 public class EmployeeService {
-
     private final EmployeeRepository employeeRepository;
     private final HotelRepository hotelRepository;
 
@@ -25,14 +24,12 @@ public class EmployeeService {
      * @param employeeRepository the employee repository
      * @param hotelRepository the hotel repository
      */
-    public EmployeeService(
-            EmployeeRepository employeeRepository,
-            HotelRepository hotelRepository) {
-
+    public EmployeeService (EmployeeRepository employeeRepository, HotelRepository hotelRepository) {
         this.employeeRepository = employeeRepository;
         this.hotelRepository = hotelRepository;
     }
 
+    // ---------------------------------------------- Employee CURD
     /**
      * Registers a new employee.
      *
@@ -41,37 +38,12 @@ public class EmployeeService {
      * @throws ValidationException if the input is invalid
      *         or the associated hotel does not exist
      */
-    public int create(Employee employee) {
-
+    public int create (Employee employee) {
         Employee normalized = validateAndNormalize(employee);
 
         requireHotelExists(normalized.hotelId());
 
         return employeeRepository.insert(normalized);
-    }
-
-    /**
-     * Retrieves an employee by their unique ID.
-     *
-     * @param employeeId the ID of the employee
-     * @return an Optional containing the employee if found
-     */
-    public Optional<Employee> findById(int employeeId) {
-
-        ValidationUtils.requirePositiveId(
-                employeeId, "Employee ID");
-
-        return employeeRepository.findById(employeeId);
-    }
-
-    /**
-     * Retrieves all employees.
-     *
-     * @return a list of all employees
-     */
-    public List<Employee> findAll() {
-
-        return employeeRepository.findAll();
     }
 
     /**
@@ -82,12 +54,10 @@ public class EmployeeService {
      * @throws ValidationException if the input is invalid
      *         or the associated hotel does not exist
      */
-    public boolean update(Employee employee) {
-
+    public boolean update (Employee employee) {
         Employee normalized = validateAndNormalize(employee);
 
-        ValidationUtils.requirePositiveId(
-                normalized.employeeId(), "Employee ID");
+        ValidationUtils.requirePositiveId(normalized.employeeId(), "Employee ID");
 
         requireHotelExists(normalized.hotelId());
 
@@ -100,12 +70,31 @@ public class EmployeeService {
      * @param employeeId the ID of the employee
      * @return true if deleted, false if not found
      */
-    public boolean delete(int employeeId) {
-
-        ValidationUtils.requirePositiveId(
-                employeeId, "Employee ID");
+    public boolean delete (int employeeId) {
+        ValidationUtils.requirePositiveId(employeeId, "Employee ID");
 
         return employeeRepository.delete(employeeId);
+    }
+
+    /**
+     * Retrieves an employee by their unique ID.
+     *
+     * @param employeeId the ID of the employee
+     * @return an Optional containing the employee if found
+     */
+    public Optional<Employee> findById (int employeeId) {
+        ValidationUtils.requirePositiveId(employeeId, "Employee ID");
+
+        return employeeRepository.findById(employeeId);
+    }
+
+    /**
+     * Retrieves all employees.
+     *
+     * @return a list of all employees
+     */
+    public List<Employee> findAll () {
+        return employeeRepository.findAll();
     }
 
     /**
@@ -116,51 +105,35 @@ public class EmployeeService {
      * @param idNumber the optional ID number search term
      * @return a list of matching employees
      */
-    public List<Employee> search(
-            Integer hotelId,
-            String name,
-            String idNumber) {
+    public List<Employee> search (Integer hotelId, String name, String idNumber) {
+        if (hotelId != null)
+            ValidationUtils.requirePositiveId(hotelId, "Hotel ID");
 
-        if (hotelId != null) {
-
-            ValidationUtils.requirePositiveId(
-                    hotelId, "Hotel ID");
-        }
-
-        return employeeRepository.search(
-                hotelId,
-                ValidationUtils.normalizeSearchTerm(name),
-                ValidationUtils.normalizeSearchTerm(idNumber)
-        );
+        return employeeRepository.search(hotelId, ValidationUtils.normalizeSearchTerm(name), ValidationUtils.normalizeSearchTerm(idNumber));
     }
 
+    // ---------------------------------------------- Statistic
     /**
      * Retrieves the hotel associated with an employee.
      *
      * @param employeeId the ID of the employee
      * @return an Optional containing the associated hotel
      */
-    public Optional<Hotel> getHotel(int employeeId) {
-
-        return findById(employeeId)
-                .flatMap(employee ->
-                        hotelRepository.findById(
-                                employee.hotelId()));
+    public Optional<Hotel> getHotel (int employeeId) {
+        return findById(employeeId).flatMap(employee -> hotelRepository.findById(employee.hotelId()));
     }
 
+    // ---------------------------------------------- Internal Helper
     /**
      * Ensures that a hotel exists in the database.
      *
      * @param hotelId the ID of the hotel
      * @throws ValidationException if the hotel does not exist
      */
-    private void requireHotelExists(int hotelId) {
+    private void requireHotelExists (int hotelId) {
+        if (hotelRepository.findById(hotelId).isEmpty())
+            throw new ValidationException("Hotel does not exist.");
 
-        if (hotelRepository.findById(hotelId).isEmpty()) {
-
-            throw new ValidationException(
-                    "Hotel does not exist.");
-        }
     }
 
     /**
@@ -171,44 +144,16 @@ public class EmployeeService {
      * @return the validated and normalized employee
      * @throws ValidationException if an attribute is invalid
      */
-    private Employee validateAndNormalize(Employee employee) {
-
-        ValidationUtils.requireNonNull(
-                employee, "Employee");
-
-        ValidationUtils.requirePositiveId(
-                employee.hotelId(), "Hotel ID");
-
-        ValidationUtils.requireText(
-                employee.firstName(), "First name", 50);
-
-        ValidationUtils.requireText(
-                employee.lastName(), "Last name", 50);
-
-        ValidationUtils.requireText(
-                employee.jobTitle(), "Job title", 50);
-
-        ValidationUtils.requirePhoneNumber(
-                employee.phoneNumber());
-
-        ValidationUtils.requireText(
-                employee.idNumber(), "ID number", 30);
-
-        String email =
-                ValidationUtils.normalizeOptionalText(
-                        employee.email());
-
+    private Employee validateAndNormalize (Employee employee) {
+        ValidationUtils.requireNonNull(employee, "Employee");
+        ValidationUtils.requirePositiveId(employee.hotelId(), "Hotel ID");
+        ValidationUtils.requireText(employee.firstName(), "First name", 50);
+        ValidationUtils.requireText(employee.lastName(), "Last name", 50);
+        ValidationUtils.requireText(employee.jobTitle(), "Job title", 50);
+        ValidationUtils.requirePhoneNumber(employee.phoneNumber());
+        ValidationUtils.requireText(employee.idNumber(), "ID number", 30);
+        String email = ValidationUtils.normalizeOptionalText(employee.email());
         ValidationUtils.validateEmail(email);
-
-        return new Employee(
-                employee.employeeId(),
-                employee.hotelId(),
-                employee.firstName(),
-                employee.lastName(),
-                employee.jobTitle(),
-                employee.phoneNumber(),
-                employee.idNumber(),
-                email
-        );
+        return new Employee (employee.employeeId(), employee.hotelId(), employee.firstName(), employee.lastName(), employee.jobTitle(), employee.phoneNumber(), employee.idNumber(), email);
     }
 }

@@ -15,7 +15,7 @@ public final class CLIApplication {
     /**
      * Prevents instantiation of the application entry class.
      */
-    private CLIApplication() {}
+    private CLIApplication () {}
 
     /**
      * Initializes the application context and starts

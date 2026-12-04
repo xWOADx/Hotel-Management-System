@@ -11,56 +11,26 @@ import java.util.prefs.Preferences;
  * Manages persistent application preferences.
  */
 public final class SettingsService {
-
-    private final Preferences preferences =
-            Preferences.userRoot()
-                    .node("com/hotel/aurel/settings");
+    private final Preferences preferences = Preferences.userRoot().node("com/hotel/aurel/settings");
 
     /**
      * Loads the saved application settings.
      *
      * @return the current application settings
      */
-    public ApplicationSettings load() {
-
-        ApplicationSettings defaults =
-                ApplicationSettings.defaults();
-
+    public ApplicationSettings load () {
+        ApplicationSettings defaults = ApplicationSettings.defaults();
         return new ApplicationSettings(
-
                 loadTheme(defaults.theme()),
-
-                preferences.getBoolean(
-                        "animationsEnabled",
-                        defaults.animationsEnabled()),
-
-                preferences.getBoolean(
-                        "soundsEnabled",
-                        defaults.soundsEnabled()),
-
+                preferences.getBoolean("animationsEnabled", defaults.animationsEnabled()),
+                preferences.getBoolean("soundsEnabled", defaults.soundsEnabled()),
                 loadVolume(defaults.soundVolume()),
-
-                preferences.getBoolean(
-                        "sidebarCollapsed",
-                        defaults.sidebarCollapsed()),
-
-                preferences.getBoolean(
-                        "startMaximized",
-                        defaults.startMaximized()),
-
-                preferences.getBoolean(
-                        "showStartupScreen",
-                        defaults.showStartupScreen()),
-
-                preferences.getBoolean(
-                        "autoRefreshEnabled",
-                        defaults.autoRefreshEnabled()),
-
-                loadRefreshInterval(
-                        defaults.autoRefreshInterval()),
-
-                loadInterfaceScale(defaults.interfaceScale())
-        );
+                preferences.getBoolean("sidebarCollapsed", defaults.sidebarCollapsed()),
+                preferences.getBoolean("startMaximized", defaults.startMaximized()),
+                preferences.getBoolean("showStartupScreen", defaults.showStartupScreen()),
+                preferences.getBoolean("autoRefreshEnabled", defaults.autoRefreshEnabled()),
+                loadRefreshInterval(defaults.autoRefreshInterval()),
+                loadInterfaceScale(defaults.interfaceScale()));
     }
 
     /**
@@ -68,48 +38,18 @@ public final class SettingsService {
      *
      * @param settings the settings to save
      */
-    public void save(ApplicationSettings settings) {
-
+    public void save (ApplicationSettings settings) {
         validate(settings);
-
-        preferences.put(
-                "theme",
-                settings.theme().name());
-
-        preferences.putBoolean(
-                "animationsEnabled",
-                settings.animationsEnabled());
-
-        preferences.putBoolean(
-                "soundsEnabled",
-                settings.soundsEnabled());
-
-        preferences.putDouble(
-                "soundVolume",
-                settings.soundVolume());
-
-        preferences.putBoolean(
-                "sidebarCollapsed",
-                settings.sidebarCollapsed());
-
-        preferences.putBoolean(
-                "startMaximized",
-                settings.startMaximized());
-
-        preferences.putBoolean(
-                "showStartupScreen",
-                settings.showStartupScreen());
-
-        preferences.putBoolean(
-                "autoRefreshEnabled",
-                settings.autoRefreshEnabled());
-
-        preferences.putInt(
-                "autoRefreshInterval",
-                settings.autoRefreshInterval());
-
+        preferences.put("theme", settings.theme().name());
+        preferences.putBoolean("animationsEnabled", settings.animationsEnabled());
+        preferences.putBoolean("soundsEnabled", settings.soundsEnabled());
+        preferences.putDouble("soundVolume", settings.soundVolume());
+        preferences.putBoolean("sidebarCollapsed", settings.sidebarCollapsed());
+        preferences.putBoolean("startMaximized", settings.startMaximized());
+        preferences.putBoolean("showStartupScreen", settings.showStartupScreen());
+        preferences.putBoolean("autoRefreshEnabled", settings.autoRefreshEnabled());
+        preferences.putInt("autoRefreshInterval", settings.autoRefreshInterval());
         preferences.putInt("interfaceScale", settings.interfaceScale());
-
         flush();
     }
 
@@ -118,10 +58,8 @@ public final class SettingsService {
      *
      * @return the restored default settings
      */
-    public ApplicationSettings reset() {
-
-        ApplicationSettings defaults =
-                ApplicationSettings.defaults();
+    public ApplicationSettings reset () {
+        ApplicationSettings defaults = ApplicationSettings.defaults();
 
         save(defaults);
 
@@ -134,10 +72,8 @@ public final class SettingsService {
      * @param defaultTheme the fallback theme
      * @return the saved or default theme
      */
-    private Theme loadTheme(Theme defaultTheme) {
-
-        String value = preferences.get(
-                "theme", defaultTheme.name());
+    private Theme loadTheme (Theme defaultTheme) {
+        String value = preferences.get("theme", defaultTheme.name());
 
         try {
 
@@ -155,10 +91,8 @@ public final class SettingsService {
      * @param defaultVolume the fallback volume
      * @return the sound volume
      */
-    private double loadVolume(double defaultVolume) {
-
-        double volume = preferences.getDouble(
-                "soundVolume", defaultVolume);
+    private double loadVolume (double defaultVolume) {
+        double volume = preferences.getDouble("soundVolume", defaultVolume);
 
         return Double.isFinite(volume)
                 && volume >= 0.0
@@ -173,10 +107,8 @@ public final class SettingsService {
      * @param defaultInterval the fallback interval
      * @return the refresh interval in seconds
      */
-    private int loadRefreshInterval(int defaultInterval) {
-
-        int interval = preferences.getInt(
-                "autoRefreshInterval", defaultInterval);
+    private int loadRefreshInterval (int defaultInterval) {
+        int interval = preferences.getInt("autoRefreshInterval", defaultInterval);
 
         return interval >= 15 && interval <= 300
                 ? interval
@@ -188,7 +120,7 @@ public final class SettingsService {
      * @param fallback the default percentage
      * @return the saved or default percentage
      */
-    private int loadInterfaceScale(int fallback) {
+    private int loadInterfaceScale (int fallback) {
         int scale = preferences.getInt("interfaceScale", fallback);
         return ApplicationSettings.isSupportedScale(scale) ? scale : fallback;
     }
@@ -198,12 +130,9 @@ public final class SettingsService {
      *
      * @param settings the settings to validate
      */
-    private void validate(ApplicationSettings settings) {
-
+    private void validate (ApplicationSettings settings) {
         if (settings == null) {
-
-            throw new ValidationException(
-                    "Application settings are required.");
+            throw new ValidationException("Application settings are required.");
         }
 
         if (!ApplicationSettings.isSupportedScale(settings.interfaceScale())) {
@@ -236,8 +165,7 @@ public final class SettingsService {
     /**
      * Persists pending preference changes.
      */
-    private void flush() {
-
+    private void flush () {
         try {
 
             preferences.flush();

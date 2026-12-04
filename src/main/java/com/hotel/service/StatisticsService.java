@@ -17,7 +17,6 @@ import java.util.Map;
  * Provides operational and financial statistics for the dashboard.
  */
 public final class StatisticsService {
-
     private final StatisticsRepository statisticsRepository;
 
     /**
@@ -25,9 +24,7 @@ public final class StatisticsService {
      *
      * @param statisticsRepository the statistics repository
      */
-    public StatisticsService(
-            StatisticsRepository statisticsRepository) {
-
+    public StatisticsService (StatisticsRepository statisticsRepository) {
         this.statisticsRepository = statisticsRepository;
     }
 
@@ -37,13 +34,10 @@ public final class StatisticsService {
      * @param hotelId the optional hotel filter
      * @return the dashboard statistics
      */
-    public DashboardStatistics getDashboardStatistics(
-            Integer hotelId) {
-
+    public DashboardStatistics getDashboardStatistics (Integer hotelId) {
         validateHotelFilter(hotelId);
 
-        return statisticsRepository
-                .findDashboardStatistics(hotelId);
+        return statisticsRepository.findDashboardStatistics(hotelId);
     }
 
     /**
@@ -53,9 +47,7 @@ public final class StatisticsService {
      * @param hotelId the optional hotel filter
      * @return twelve monthly revenue records
      */
-    public List<MonthlyRevenue> getMonthlyRevenue(
-            Integer hotelId) {
-
+    public List<MonthlyRevenue> getMonthlyRevenue(Integer hotelId) {
         validateHotelFilter(hotelId);
 
         List<MonthlyRevenue> records =
@@ -92,16 +84,10 @@ public final class StatisticsService {
      * @param hotelId the optional hotel filter
      * @return the complete reservation status distribution
      */
-    public List<StatusCount> getReservationStatusCounts(
-            Integer hotelId) {
-
+    public List<StatusCount> getReservationStatusCounts(Integer hotelId) {
         validateHotelFilter(hotelId);
 
-        return completeStatusCounts(
-                statisticsRepository
-                        .findReservationStatusCounts(hotelId),
-                ReservationStatus.values()
-        );
+        return completeStatusCounts(statisticsRepository.findReservationStatusCounts(hotelId), ReservationStatus.values());
     }
 
     /**
@@ -110,9 +96,7 @@ public final class StatisticsService {
      * @param hotelId the optional hotel filter
      * @return the complete room status distribution
      */
-    public List<StatusCount> getRoomStatusCounts(
-            Integer hotelId) {
-
+    public List<StatusCount> getRoomStatusCounts(Integer hotelId) {
         validateHotelFilter(hotelId);
 
         return completeStatusCounts(
@@ -128,15 +112,13 @@ public final class StatisticsService {
      * @param hotelId the optional hotel filter
      * @return the hotel statistics records
      */
-    public List<HotelStatistics> getHotelStatistics(
-            Integer hotelId) {
-
+    public List<HotelStatistics> getHotelStatistics (Integer hotelId) {
         validateHotelFilter(hotelId);
 
-        return statisticsRepository
-                .findHotelStatistics(hotelId);
+        return statisticsRepository.findHotelStatistics(hotelId);
     }
 
+    // ---------------------------------------------- Internal Helper
     /**
      * Completes a status distribution with zero-count statuses.
      *
@@ -144,10 +126,7 @@ public final class StatisticsService {
      * @param statuses the supported enumeration values
      * @return the complete status distribution
      */
-    private List<StatusCount> completeStatusCounts(
-            List<StatusCount> records,
-            Enum<?>[] statuses) {
-
+    private List<StatusCount> completeStatusCounts (List<StatusCount> records, Enum<?>[] statuses) {
         Map<String, Long> countMap = new HashMap<>();
 
         for (StatusCount record : records) {
@@ -173,12 +152,9 @@ public final class StatisticsService {
      *
      * @param hotelId the optional hotel ID
      */
-    private void validateHotelFilter(Integer hotelId) {
-
+    private void validateHotelFilter (Integer hotelId) {
         if (hotelId != null) {
-
-            ValidationUtils.requirePositiveId(
-                    hotelId, "Hotel ID");
+            ValidationUtils.requirePositiveId(hotelId, "Hotel ID");
         }
     }
 }

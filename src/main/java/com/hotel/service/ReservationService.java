@@ -40,15 +40,7 @@ public class ReservationService {
      * @param paymentRepository the payment repository
      * @param roomTypeRepository the room type repository
      */
-    public ReservationService(
-            ReservationRepository reservationRepository,
-            ReservationRoomRepository reservationRoomRepository,
-            RoomRepository roomRepository,
-            HotelRepository hotelRepository,
-            GuestRepository guestRepository,
-            PaymentRepository paymentRepository,
-            RoomTypeRepository roomTypeRepository) {
-
+    public ReservationService (ReservationRepository reservationRepository, ReservationRoomRepository reservationRoomRepository, RoomRepository roomRepository, HotelRepository hotelRepository, GuestRepository guestRepository, PaymentRepository paymentRepository, RoomTypeRepository roomTypeRepository) {
         this.reservationRepository = reservationRepository;
         this.reservationRoomRepository = reservationRoomRepository;
         this.roomRepository = roomRepository;
@@ -67,10 +59,7 @@ public class ReservationService {
      * @throws ValidationException if the reservation or
      *         its room assignments are invalid
      */
-    public int create(
-            Reservation reservation,
-            List<ReservationRoom> assignments) {
-
+    public int create (Reservation reservation, List<ReservationRoom> assignments) {
         validateReservation(reservation);
         validateRelationships(reservation);
 
@@ -140,10 +129,8 @@ public class ReservationService {
      * @param reservationId the reservation ID
      * @return an Optional containing the reservation if found
      */
-    public Optional<Reservation> findById(int reservationId) {
-
-        ValidationUtils.requirePositiveId(
-                reservationId, "Reservation ID");
+    public Optional<Reservation> findById (int reservationId) {
+        ValidationUtils.requirePositiveId(reservationId, "Reservation ID");
 
         return reservationRepository.findById(reservationId);
     }
@@ -153,8 +140,7 @@ public class ReservationService {
      *
      * @return a list of all reservations
      */
-    public List<Reservation> findAll() {
-
+    public List<Reservation> findAll () {
         return reservationRepository.findAll();
     }
 
@@ -167,8 +153,7 @@ public class ReservationService {
      * @throws ValidationException if the update violates
      *         reservation business rules
      */
-    public boolean update(Reservation reservation) {
-
+    public boolean update (Reservation reservation) {
         validateReservation(reservation);
 
         ValidationUtils.requirePositiveId(
@@ -232,8 +217,7 @@ public class ReservationService {
      * @throws ValidationException if a payment exists
      *         or an association cannot be deleted
      */
-    public boolean delete(int reservationId) {
-
+    public boolean delete (int reservationId) {
         ValidationUtils.requirePositiveId(
                 reservationId, "Reservation ID");
 
@@ -279,13 +263,7 @@ public class ReservationService {
      * @param toDate the optional end of the search period
      * @return a list of matching reservations
      */
-    public List<Reservation> search(
-            Integer hotelId,
-            Integer guestId,
-            ReservationStatus status,
-            LocalDate fromDate,
-            LocalDate toDate) {
-
+    public List<Reservation> search (Integer hotelId, Integer guestId, ReservationStatus status, LocalDate fromDate, LocalDate toDate) {
         if (hotelId != null) {
 
             ValidationUtils.requirePositiveId(
@@ -321,10 +299,8 @@ public class ReservationService {
      * @return true if cancelled, false if not found
      * @throws ValidationException if cancellation is not allowed
      */
-    public boolean cancel(int reservationId) {
-
-        ValidationUtils.requirePositiveId(
-                reservationId, "Reservation ID");
+    public boolean cancel (int reservationId) {
+        ValidationUtils.requirePositiveId(reservationId, "Reservation ID");
 
         Optional<Reservation> result =
                 reservationRepository.findById(reservationId);
@@ -365,10 +341,8 @@ public class ReservationService {
      * @return true if the association is inserted
      * @throws ValidationException if the assignment is invalid
      */
-    public boolean addRoom(ReservationRoom assignment) {
-
-        ValidationUtils.requireNonNull(
-                assignment, "Room assignment");
+    public boolean addRoom (ReservationRoom assignment) {
+        ValidationUtils.requireNonNull(assignment, "Room assignment");
 
         Reservation reservation =
                 requireReservation(assignment.reservationId());
@@ -398,21 +372,16 @@ public class ReservationService {
      * @return true if a row is affected, false otherwise
      * @throws ValidationException if the update is invalid
      */
-    public boolean updateRoom(ReservationRoom assignment) {
+    public boolean updateRoom (ReservationRoom assignment) {
+        ValidationUtils.requireNonNull(assignment, "Room assignment");
 
-        ValidationUtils.requireNonNull(
-                assignment, "Room assignment");
-
-        Reservation reservation =
-                requireReservation(assignment.reservationId());
+        Reservation reservation = requireReservation(assignment.reservationId());
 
         requireEditable(reservation);
 
-        ValidationUtils.requirePositiveId(
-                assignment.roomId(), "Room ID");
+        ValidationUtils.requirePositiveId(assignment.roomId(), "Room ID");
 
-        ValidationUtils.requireMoney(
-                assignment.nightlyRate(), "Nightly rate");
+        ValidationUtils.requireMoney(assignment.nightlyRate(), "Nightly rate");
 
         return reservationRoomRepository.update(assignment);
     }
@@ -427,19 +396,14 @@ public class ReservationService {
      * @throws ValidationException if removal violates
      *         reservation requirements
      */
-    public boolean removeRoom(int reservationId, int roomId) {
-
-        Reservation reservation =
-                requireReservation(reservationId);
+    public boolean removeRoom (int reservationId, int roomId) {
+        Reservation reservation = requireReservation(reservationId);
 
         requireEditable(reservation);
 
-        ValidationUtils.requirePositiveId(
-                roomId, "Room ID");
+        ValidationUtils.requirePositiveId(roomId, "Room ID");
 
-        List<ReservationRoom> remaining = new ArrayList<>(
-                reservationRoomRepository.findByReservationId(
-                        reservationId));
+        List<ReservationRoom> remaining = new ArrayList<>(reservationRoomRepository.findByReservationId(reservationId));
 
         boolean found = remaining.removeIf(
                 assignment -> assignment.roomId() == roomId);
@@ -466,11 +430,8 @@ public class ReservationService {
      * @param reservationId the reservation ID
      * @return a list of room assignments and nightly rates
      */
-    public List<ReservationRoom> getRoomAssignments(
-            int reservationId) {
-
-        ValidationUtils.requirePositiveId(
-                reservationId, "Reservation ID");
+    public List<ReservationRoom> getRoomAssignments (int reservationId) {
+        ValidationUtils.requirePositiveId(reservationId, "Reservation ID");
 
         return reservationRoomRepository.findByReservationId(
                 reservationId);
@@ -482,8 +443,7 @@ public class ReservationService {
      * @param reservationId the reservation ID
      * @return a list of associated rooms
      */
-    public List<Room> getRooms(int reservationId) {
-
+    public List<Room> getRooms (int reservationId) {
         List<Room> rooms = new ArrayList<>();
 
         for (ReservationRoom assignment :
@@ -502,12 +462,8 @@ public class ReservationService {
      * @param reservationId the reservation ID
      * @return an Optional containing the associated guest
      */
-    public Optional<Guest> getGuest(int reservationId) {
-
-        return findById(reservationId)
-                .flatMap(reservation ->
-                        guestRepository.findById(
-                                reservation.guestId()));
+    public Optional<Guest> getGuest (int reservationId) {
+        return findById(reservationId).flatMap(reservation -> guestRepository.findById(reservation.guestId()));
     }
 
     /**
@@ -516,12 +472,8 @@ public class ReservationService {
      * @param reservationId the reservation ID
      * @return an Optional containing the associated hotel
      */
-    public Optional<Hotel> getHotel(int reservationId) {
-
-        return findById(reservationId)
-                .flatMap(reservation ->
-                        hotelRepository.findById(
-                                reservation.hotelId()));
+    public Optional<Hotel> getHotel (int reservationId) {
+        return findById(reservationId).flatMap(reservation -> hotelRepository.findById(reservation.hotelId()));
     }
 
     /**
@@ -530,10 +482,8 @@ public class ReservationService {
      * @param reservationId the reservation ID
      * @return an Optional containing the associated payment
      */
-    public Optional<Payment> getPayment(int reservationId) {
-
-        ValidationUtils.requirePositiveId(
-                reservationId, "Reservation ID");
+    public Optional<Payment> getPayment (int reservationId) {
+        ValidationUtils.requirePositiveId(reservationId, "Reservation ID");
 
         return paymentRepository.findByReservationId(
                 reservationId);
@@ -546,7 +496,7 @@ public class ReservationService {
      * @param reservationId the reservation ID
      * @return a list of joined reservation detail rows
      */
-    public List<ReservationDetails> getDetails(int reservationId) {
+    public List<ReservationDetails> getDetails (int reservationId) {
 
         ValidationUtils.requirePositiveId(
                 reservationId, "Reservation ID");
@@ -562,7 +512,7 @@ public class ReservationService {
      * @return the total accommodation cost
      * @throws ValidationException if the reservation does not exist
      */
-    public BigDecimal calculateTotalCost(int reservationId) {
+    public BigDecimal calculateTotalCost (int reservationId) {
 
         Reservation reservation =
                 requireReservation(reservationId);
@@ -588,7 +538,7 @@ public class ReservationService {
      * @return the existing reservation
      * @throws ValidationException if the reservation does not exist
      */
-    private Reservation requireReservation(int reservationId) {
+    private Reservation requireReservation (int reservationId) {
 
         return findById(reservationId)
                 .orElseThrow(() -> new ValidationException(
@@ -601,8 +551,7 @@ public class ReservationService {
      * @param status the reservation status
      * @return true if confirmed or checked in
      */
-    private boolean isActive(ReservationStatus status) {
-
+    private boolean isActive (ReservationStatus status) {
         return status == ReservationStatus.CONFIRMED
                 || status == ReservationStatus.CHECKED_IN;
     }
@@ -613,8 +562,7 @@ public class ReservationService {
      * @param reservation the reservation to check
      * @throws ValidationException if the reservation is terminal
      */
-    private void requireEditable(Reservation reservation) {
-
+    private void requireEditable (Reservation reservation) {
         if (!isActive(reservation.status())) {
 
             throw new ValidationException(
@@ -629,7 +577,7 @@ public class ReservationService {
      * @param reservation the reservation to validate
      * @throws ValidationException if an attribute is invalid
      */
-    private void validateReservation(Reservation reservation) {
+    private void validateReservation (Reservation reservation) {
 
         ValidationUtils.requireNonNull(
                 reservation, "Reservation");
@@ -662,11 +610,9 @@ public class ReservationService {
      * @param reservation the reservation to validate
      * @throws ValidationException if a referenced record is missing
      */
-    private void validateRelationships(
-            Reservation reservation) {
+    private void validateRelationships (Reservation reservation) {
 
-        if (guestRepository
-                .findById(reservation.guestId()).isEmpty()) {
+        if (guestRepository.findById(reservation.guestId()).isEmpty()) {
 
             throw new ValidationException(
                     "Guest does not exist.");
@@ -690,10 +636,7 @@ public class ReservationService {
      *        from conflict checking, or zero for a new reservation
      * @throws ValidationException if the assignment is invalid
      */
-    private void validateAssignment(
-            Reservation reservation,
-            ReservationRoom assignment,
-            int excludedReservationId) {
+    private void validateAssignment (Reservation reservation, ReservationRoom assignment, int excludedReservationId) {
 
         ValidationUtils.requirePositiveId(
                 assignment.roomId(), "Room ID");
@@ -746,9 +689,7 @@ public class ReservationService {
      * @throws ValidationException if room capacity is insufficient
      *         or a referenced room or room type does not exist
      */
-    private void validateOccupancy(
-            Reservation reservation,
-            List<ReservationRoom> assignments) {
+    private void validateOccupancy (Reservation reservation, List<ReservationRoom> assignments) {
 
         long capacity = 0;
 
@@ -785,9 +726,7 @@ public class ReservationService {
      * @param next the requested reservation status
      * @throws ValidationException if the transition is invalid
      */
-    private void validateStatusTransition(
-            ReservationStatus current,
-            ReservationStatus next) {
+    private void validateStatusTransition (ReservationStatus current, ReservationStatus next) {
 
         if (current == next) {
             return;
@@ -818,8 +757,7 @@ public class ReservationService {
      *
      * @return all reservation room assignments
      */
-    public List<ReservationRoom> getAllRoomAssignments() {
-
+    public List<ReservationRoom> getAllRoomAssignments () {
         return reservationRoomRepository.findAll();
     }
 }

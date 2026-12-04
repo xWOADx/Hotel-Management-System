@@ -15,7 +15,6 @@ import java.util.Optional;
  * searching and reservation history retrieval.
  */
 public class GuestService {
-
     private final GuestRepository guestRepository;
     private final ReservationRepository reservationRepository;
 
@@ -25,14 +24,12 @@ public class GuestService {
      * @param guestRepository the guest repository
      * @param reservationRepository the reservation repository
      */
-    public GuestService(
-            GuestRepository guestRepository,
-            ReservationRepository reservationRepository) {
-
+    public GuestService (GuestRepository guestRepository, ReservationRepository reservationRepository) {
         this.guestRepository = guestRepository;
         this.reservationRepository = reservationRepository;
     }
 
+    // ---------------------------------------------- Guest CURD
     /**
      * Registers a new guest.
      *
@@ -40,35 +37,9 @@ public class GuestService {
      * @return the generated guest ID
      * @throws ValidationException if the input is invalid
      */
-    public int create(Guest guest) {
-
+    public int create (Guest guest) {
         Guest normalized = validateAndNormalize(guest);
-
         return guestRepository.insert(normalized);
-    }
-
-    /**
-     * Retrieves a guest by their unique ID.
-     *
-     * @param guestId the ID of the guest
-     * @return an Optional containing the guest if found
-     */
-    public Optional<Guest> findById(int guestId) {
-
-        ValidationUtils.requirePositiveId(
-                guestId, "Guest ID");
-
-        return guestRepository.findById(guestId);
-    }
-
-    /**
-     * Retrieves all registered guests.
-     *
-     * @return a list of all guests
-     */
-    public List<Guest> findAll() {
-
-        return guestRepository.findAll();
     }
 
     /**
@@ -78,12 +49,9 @@ public class GuestService {
      * @return true if a row is affected, false otherwise
      * @throws ValidationException if the input is invalid
      */
-    public boolean update(Guest guest) {
-
+    public boolean update (Guest guest) {
         Guest normalized = validateAndNormalize(guest);
-
-        ValidationUtils.requirePositiveId(
-                normalized.guestId(), "Guest ID");
+        ValidationUtils.requirePositiveId(normalized.guestId(), "Guest ID");
 
         return guestRepository.update(normalized);
     }
@@ -95,19 +63,33 @@ public class GuestService {
      * @return true if deleted, false if not found
      * @throws ValidationException if associated reservations exist
      */
-    public boolean delete(int guestId) {
+    public boolean delete (int guestId) {
+        ValidationUtils.requirePositiveId(guestId, "Guest ID");
 
-        ValidationUtils.requirePositiveId(
-                guestId, "Guest ID");
-
-        if (!reservationRepository
-                .findByGuestId(guestId).isEmpty()) {
-
-            throw new ValidationException(
-                    "Cannot delete a guest with associated reservations.");
-        }
+        if (!reservationRepository.findByGuestId(guestId).isEmpty())
+            throw new ValidationException("Cannot delete a guest with associated reservations.");
 
         return guestRepository.delete(guestId);
+    }
+
+    /**
+     * Retrieves a guest by their unique ID.
+     *
+     * @param guestId the ID of the guest
+     * @return an Optional containing the guest if found
+     */
+    public Optional<Guest> findById (int guestId) {
+        ValidationUtils.requirePositiveId(guestId, "Guest ID");
+        return guestRepository.findById(guestId);
+    }
+
+    /**
+     * Retrieves all registered guests.
+     *
+     * @return a list of all guests
+     */
+    public List<Guest> findAll () {
+        return guestRepository.findAll();
     }
 
     /**
@@ -117,15 +99,11 @@ public class GuestService {
      * @param idNumber the optional ID number search term
      * @return a list of matching guests
      */
-    public List<Guest> search(String name,
-                              String idNumber) {
-
-        return guestRepository.search(
-                ValidationUtils.normalizeSearchTerm(name),
-                ValidationUtils.normalizeSearchTerm(idNumber)
-        );
+    public List<Guest> search (String name, String idNumber) {
+        return guestRepository.search(ValidationUtils.normalizeSearchTerm(name), ValidationUtils.normalizeSearchTerm(idNumber));
     }
 
+    // ---------------------------------------------- Statistic
     /**
      * Retrieves all reservations associated with a guest,
      * including historical and cancelled reservations.
@@ -133,14 +111,13 @@ public class GuestService {
      * @param guestId the ID of the guest
      * @return a list of associated reservations
      */
-    public List<Reservation> getReservations(int guestId) {
-
-        ValidationUtils.requirePositiveId(
-                guestId, "Guest ID");
+    public List<Reservation> getReservations (int guestId) {
+        ValidationUtils.requirePositiveId(guestId, "Guest ID");
 
         return reservationRepository.findByGuestId(guestId);
     }
 
+    // ---------------------------------------------- Internal Helpers
     /**
      * Validates guest attributes and normalizes
      * the optional email address.
@@ -149,35 +126,15 @@ public class GuestService {
      * @return the validated and normalized guest
      * @throws ValidationException if an attribute is invalid
      */
-    private Guest validateAndNormalize(Guest guest) {
-
+    private Guest validateAndNormalize (Guest guest) {
         ValidationUtils.requireNonNull(guest, "Guest");
-
-        ValidationUtils.requireText(
-                guest.firstName(), "First name", 50);
-
-        ValidationUtils.requireText(
-                guest.lastName(), "Last name", 50);
-
-        ValidationUtils.requirePhoneNumber(
-                guest.phoneNumber());
-
-        ValidationUtils.requireText(
-                guest.idNumber(), "ID number", 30);
-
-        String email =
-                ValidationUtils.normalizeOptionalText(
-                        guest.email());
-
+        ValidationUtils.requireText(guest.firstName(), "First name", 50);
+        ValidationUtils.requireText(guest.lastName(), "Last name", 50);
+        ValidationUtils.requirePhoneNumber(guest.phoneNumber());
+        ValidationUtils.requireText(guest.idNumber(), "ID number", 30);
+        String email = ValidationUtils.normalizeOptionalText(guest.email());
         ValidationUtils.validateEmail(email);
 
-        return new Guest(
-                guest.guestId(),
-                guest.firstName(),
-                guest.lastName(),
-                email,
-                guest.phoneNumber(),
-                guest.idNumber()
-        );
+        return new Guest (guest.guestId(), guest.firstName(), guest.lastName(),email, guest.phoneNumber(), guest.idNumber());
     }
 }

@@ -41,6 +41,7 @@ public class HotelService {
         this.reservationRepository = reservationRepository;
     }
 
+    // ---------------------------------------------- Hotel CURD
     /**
      * Creates a hotel with at least one contact number.
      *
@@ -51,42 +52,80 @@ public class HotelService {
      */
     public int create (Hotel hotel, List<String> phoneNumbers) {
         validateHotel(hotel);
+        ValidationUtils.requireNonNull(phoneNumbers, "Phone numbers");
 
-        ValidationUtils.requireNonNull(
-                phoneNumbers, "Phone numbers");
-
-        if (phoneNumbers.isEmpty()) {
-            throw new ValidationException(
-                    "A hotel must have at least one phone number.");
-        }
+        if (phoneNumbers.isEmpty())
+            throw new ValidationException("A hotel must have at least one phone number.");
 
         Set<String> uniqueNumbers = new HashSet<>();
 
         for (String phoneNumber : phoneNumbers) {
-
             ValidationUtils.requirePhoneNumber(phoneNumber);
 
             if (!uniqueNumbers.add(phoneNumber)) {
-                throw new ValidationException(
-                        "Duplicate phone number: " + phoneNumber);
+                throw new ValidationException("Duplicate phone number: " + phoneNumber);
             }
         }
 
         int hotelId = hotelRepository.insert(hotel);
 
         for (String phoneNumber : phoneNumbers) {
+            boolean inserted = hotelPhoneRepository.insert(new HotelPhone(hotelId, phoneNumber));
 
-            boolean inserted = hotelPhoneRepository.insert(
-                    new HotelPhone(hotelId, phoneNumber));
-
-            if (!inserted) {
-
-                throw new ValidationException(
-                        "Failed to insert hotel phone number.");
-            }
+            if (!inserted)
+                throw new ValidationException("Failed to insert hotel phone number.");
         }
 
         return hotelId;
+    }
+
+    /**
+     * Updates an existing hotel's information.
+     *
+     * @param hotel the hotel containing updated information
+     * @return true if a row is affected, false otherwise
+     * @throws ValidationException if the input is invalid
+     */
+    public boolean update (Hotel hotel) {
+        validateHotel(hotel);
+
+        ValidationUtils.requirePositiveId(hotel.hotelId(), "Hotel ID");
+
+        return hotelRepository.update(hotel);
+    }
+
+    /**
+     * Deletes a hotel and its contact numbers.
+     * Hotels with associated entity records cannot be deleted.
+     *
+     * @param hotelId the ID of the hotel
+     * @return true if the hotel is deleted, false if not found
+     * @throws ValidationException if associated records exist
+     */
+    public boolean delete (int hotelId) {
+        ValidationUtils.requirePositiveId(hotelId, "Hotel ID");
+
+        if (hotelRepository.findById(hotelId).isEmpty())
+            return false;
+
+
+        if (!roomRepository.findByHotelId(hotelId).isEmpty()
+                || !roomTypeRepository.findByHotelId(hotelId).isEmpty()
+                || !employeeRepository.findByHotelId(hotelId).isEmpty()
+                || !reservationRepository.findByHotelId(hotelId).isEmpty()) {
+            throw new ValidationException("Cannot delete a hotel with associated records.");
+        }
+
+        List<HotelPhone> phoneNumbers = hotelPhoneRepository.findByHotelId(hotelId);
+
+        for (HotelPhone phone : phoneNumbers) {
+            boolean deleted = hotelPhoneRepository.delete(hotelId, phone.phoneNumber());
+
+            if (!deleted)
+                throw new ValidationException("Failed to delete hotel phone number.");
+        }
+
+        return hotelRepository.delete(hotelId);
     }
 
     /**
@@ -111,64 +150,6 @@ public class HotelService {
     }
 
     /**
-     * Updates an existing hotel's information.
-     *
-     * @param hotel the hotel containing updated information
-     * @return true if a row is affected, false otherwise
-     * @throws ValidationException if the input is invalid
-     */
-    public boolean update (Hotel hotel) {
-        validateHotel(hotel);
-
-        ValidationUtils.requirePositiveId(
-                hotel.hotelId(), "Hotel ID");
-
-        return hotelRepository.update(hotel);
-    }
-
-    /**
-     * Deletes a hotel and its contact numbers.
-     * Hotels with associated entity records cannot be deleted.
-     *
-     * @param hotelId the ID of the hotel
-     * @return true if the hotel is deleted, false if not found
-     * @throws ValidationException if associated records exist
-     */
-    public boolean delete (int hotelId) {
-        ValidationUtils.requirePositiveId(hotelId, "Hotel ID");
-
-        if (hotelRepository.findById(hotelId).isEmpty()) {
-            return false;
-        }
-
-        if (!roomRepository.findByHotelId(hotelId).isEmpty()
-                || !roomTypeRepository.findByHotelId(hotelId).isEmpty()
-                || !employeeRepository.findByHotelId(hotelId).isEmpty()
-                || !reservationRepository.findByHotelId(hotelId).isEmpty()) {
-
-            throw new ValidationException(
-                    "Cannot delete a hotel with associated records.");
-        }
-
-        List<HotelPhone> phoneNumbers =
-                hotelPhoneRepository.findByHotelId(hotelId);
-
-        for (HotelPhone phone : phoneNumbers) {
-
-            boolean deleted = hotelPhoneRepository.delete(
-                    hotelId, phone.phoneNumber());
-
-            if (!deleted) {
-
-                throw new ValidationException(
-                        "Failed to delete hotel phone number.");
-            }
-        }
-
-        return hotelRepository.delete(hotelId);
-    }
-
-    /**
      * Searches for hotels by name and city.
      *
      * @param name the optional hotel name search term
@@ -176,24 +157,10 @@ public class HotelService {
      * @return a list of matching hotels
      */
     public List<Hotel> search (String name, String city) {
-        return hotelRepository.search(
-                ValidationUtils.normalizeSearchTerm(name),
-                ValidationUtils.normalizeSearchTerm(city)
-        );
+        return hotelRepository.search(ValidationUtils.normalizeSearchTerm(name), ValidationUtils.normalizeSearchTerm(city));
     }
 
-    /**
-     * Retrieves all contact numbers belonging to a hotel.
-     *
-     * @param hotelId the ID of the hotel
-     * @return a list of hotel contact numbers
-     */
-    public List<HotelPhone> getPhoneNumbers (int hotelId) {
-        ValidationUtils.requirePositiveId(hotelId, "Hotel ID");
-
-        return hotelPhoneRepository.findByHotelId(hotelId);
-    }
-
+    // ---------------------------------------------- Phone CURD
     /**
      * Adds a new contact number to a hotel.
      *
@@ -209,15 +176,10 @@ public class HotelService {
 
         requireHotelExists(hotelId);
 
-        if (hotelPhoneRepository
-                .findById(hotelId, phoneNumber).isPresent()) {
+        if (hotelPhoneRepository.findById(hotelId, phoneNumber).isPresent())
+            throw new ValidationException("This phone number already exists.");
 
-            throw new ValidationException(
-                    "This phone number already exists.");
-        }
-
-        return hotelPhoneRepository.insert(
-                new HotelPhone(hotelId, phoneNumber));
+        return hotelPhoneRepository.insert(new HotelPhone(hotelId, phoneNumber));
     }
 
     /**
@@ -232,20 +194,14 @@ public class HotelService {
      */
     public boolean updatePhoneNumber (int hotelId, String oldPhoneNumber, String newPhoneNumber) {
         ValidationUtils.requirePositiveId(hotelId, "Hotel ID");
-        ValidationUtils.requireText(
-                oldPhoneNumber, "Old phone number", 20);
+        ValidationUtils.requireText(oldPhoneNumber, "Old phone number", 20);
         ValidationUtils.requirePhoneNumber(newPhoneNumber);
 
-        if (!oldPhoneNumber.equals(newPhoneNumber)
-                && hotelPhoneRepository
-                .findById(hotelId, newPhoneNumber).isPresent()) {
-
-            throw new ValidationException(
-                    "This phone number already exists.");
+        if (!oldPhoneNumber.equals(newPhoneNumber) && hotelPhoneRepository.findById(hotelId, newPhoneNumber).isPresent()) {
+            throw new ValidationException("This phone number already exists.");
         }
 
-        return hotelPhoneRepository.update(
-                hotelId, oldPhoneNumber, newPhoneNumber);
+        return hotelPhoneRepository.update(hotelId, oldPhoneNumber, newPhoneNumber);
     }
 
     /**
@@ -259,25 +215,40 @@ public class HotelService {
      */
     public boolean deletePhoneNumber (int hotelId, String phoneNumber) {
         ValidationUtils.requirePositiveId(hotelId, "Hotel ID");
-        ValidationUtils.requireText(
-                phoneNumber, "Phone number", 20);
+        ValidationUtils.requireText(phoneNumber, "Phone number", 20);
 
-        if (hotelPhoneRepository
-                .findById(hotelId, phoneNumber).isEmpty()) {
-
+        if (hotelPhoneRepository.findById(hotelId, phoneNumber).isEmpty()) {
             return false;
         }
 
-        if (hotelPhoneRepository
-                .findByHotelId(hotelId).size() <= 1) {
-
-            throw new ValidationException(
-                    "A hotel must have at least one phone number.");
-        }
+        if (hotelPhoneRepository.findByHotelId(hotelId).size() <= 1)
+            throw new ValidationException("A hotel must have at least one phone number.");
 
         return hotelPhoneRepository.delete(hotelId, phoneNumber);
     }
 
+    /**
+     * Retrieves all contact numbers belonging to a hotel.
+     *
+     * @param hotelId the ID of the hotel
+     * @return a list of hotel contact numbers
+     */
+    public List<HotelPhone> getPhoneNumbers (int hotelId) {
+        ValidationUtils.requirePositiveId(hotelId, "Hotel ID");
+
+        return hotelPhoneRepository.findByHotelId(hotelId);
+    }
+
+    /**
+     * Retrieves all hotel phone numbers.
+     *
+     * @return all hotel phone records
+     */
+    public List<HotelPhone> getAllPhoneNumbers () {
+        return hotelPhoneRepository.findAll();
+    }
+
+    // ---------------------------------------------- Statistic
     /**
      * Retrieves all rooms belonging to a hotel.
      *
@@ -322,6 +293,7 @@ public class HotelService {
         return reservationRepository.findByHotelId(hotelId);
     }
 
+    // ---------------------------------------------- Internal Helpers
     /**
      * Ensures that a hotel exists in the database.
      *
@@ -342,28 +314,14 @@ public class HotelService {
      */
     private void validateHotel (Hotel hotel) {
         ValidationUtils.requireNonNull(hotel, "Hotel");
-
         ValidationUtils.requireText(hotel.name(), "Hotel name", 255);
-
         ValidationUtils.requireText(hotel.country(), "Country", 60);
-
         ValidationUtils.requireText(hotel.region(), "Region", 60);
-
         ValidationUtils.requireText(hotel.city(), "City", 60);
-
         ValidationUtils.requireText(hotel.street(), "Street", 60);
 
         if (hotel.starRating() != null)
             ValidationUtils.requireRange(hotel.starRating(), "Star rating", 1, 5);
 
-    }
-
-    /**
-     * Retrieves all hotel phone numbers.
-     *
-     * @return all hotel phone records
-     */
-    public List<HotelPhone> getAllPhoneNumbers () {
-        return hotelPhoneRepository.findAll();
     }
 }

@@ -419,7 +419,7 @@ public class StatisticsRepository {
      * @return a list of status counts
      * @throws DatabaseException if the retrieval fails
      */
-    private List<StatusCount> findStatusCounts(String sql, Integer hotelId) {
+    private List<StatusCount> findStatusCounts (String sql, Integer hotelId) {
         List<StatusCount> counts = new ArrayList<>();
 
         try (Connection connection = ConnectionFactory.getConnection();
