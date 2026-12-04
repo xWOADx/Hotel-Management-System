@@ -7,178 +7,46 @@ import com.hotel.dto.MonthlyRevenue;
 import com.hotel.dto.StatusCount;
 import com.hotel.exception.DatabaseException;
 
+import java.math.BigDecimal;
 import java.sql.*;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Provides aggregated statistical data for the application dashboard.
+ * Provides operational and financial statistics
+ * for the application dashboard.
  */
 public class StatisticsRepository {
+
+    // ---------------------------------------------- Public Methods
     /**
      * Retrieves the main dashboard statistics.
      *
-     * @param hotelId the hotel identifier, or null for all hotels
+     * @param hotelId the hotel ID, or null for all hotels
      * @return the aggregated dashboard statistics
      * @throws DatabaseException if the retrieval fails
      */
     public DashboardStatistics findDashboardStatistics (Integer hotelId) {
-        String sql = """
-                WITH HotelFilter AS (
-                    SELECT CAST(? AS SIGNED) AS FilterID
-                ),
-                SelectedHotels AS (
-                    SELECT h.HotelID
-                    FROM hotel h
-                    CROSS JOIN HotelFilter f
-                    WHERE f.FilterID IS NULL OR h.HotelID = ?
-                ),
-                SelectedRooms AS (
-                    SELECT r.*
-                    FROM room r
-                    JOIN SelectedHotels h
-                        ON r.HotelID = h.HotelID
-                ),
-                SelectedReservations AS (
-                    SELECT res.*
-                    FROM reservation res
-                    JOIN SelectedHotels h
-                        ON res.HotelID = h.HotelID
-                ),
-                SelectedPayments AS (
-                    SELECT p.*
-                    FROM payment p
-                    JOIN SelectedReservations res
-                        ON p.ReservationID = res.ReservationID
-                ),
-                OccupiedRooms AS (
-                    SELECT DISTINCT r.RoomID
-                    FROM SelectedRooms r
-                    JOIN reservation_room rr
-                        ON r.RoomID = rr.RoomID
-                    JOIN SelectedReservations res
-                        ON rr.ReservationID = res.ReservationID
-                    WHERE r.OperationalStatus = 'OPERATIONAL'
-                      AND res.Status = 'CHECKED_IN'
-                      AND res.HotelID = r.HotelID
-                )
-                SELECT
-                    (
-                        SELECT COUNT(*)
-                        FROM SelectedHotels
-                    ) AS TotalHotels,
+        try (Connection connection = ConnectionFactory.getConnection()) {
 
-                    (
-                        SELECT COUNT(*)
-                        FROM SelectedRooms
-                    ) AS TotalRooms,
+            long totalHotels = hotelId == null ? countHotels(connection) : 1;
+            long totalRooms = countRooms(connection, hotelId);
+            long operationalRooms = countOperationalRooms(connection, hotelId);
+            long occupiedRooms = countOccupiedRooms(connection, hotelId);
+            long availableRooms = operationalRooms - occupiedRooms;
+            long totalGuests = countGuests(connection, hotelId);
+            long totalEmployees = countEmployees(connection, hotelId);
+            long activeReservations = countActiveReservations(connection, hotelId);
+            long todayCheckIns = countTodayCheckIns(connection, hotelId);
+            long todayCheckOuts = countTodayCheckOuts(connection, hotelId);
+            BigDecimal totalRevenue = calculateTotalRevenue(connection, hotelId);
+            BigDecimal monthlyRevenue = calculateMonthlyRevenue(connection, hotelId);
 
-                    (
-                        SELECT COUNT(*)
-                        FROM SelectedRooms
-                        WHERE OperationalStatus = 'OPERATIONAL'
-                    ) AS OperationalRooms,
-
-                    (
-                        SELECT COUNT(*)
-                        FROM OccupiedRooms
-                    ) AS OccupiedRooms,
-
-                    (
-                        SELECT COUNT(*)
-                        FROM SelectedRooms
-                        WHERE OperationalStatus = 'OPERATIONAL'
-                    ) - (
-                        SELECT COUNT(*)
-                        FROM OccupiedRooms
-                    ) AS AvailableRooms,
-
-                    CASE
-                        WHEN (
-                            SELECT FilterID FROM HotelFilter
-                        ) IS NULL
-                        THEN (
-                            SELECT COUNT(*)
-                            FROM guest
-                        )
-                        ELSE (
-                            SELECT COUNT(DISTINCT GuestID)
-                            FROM SelectedReservations
-                        )
-                    END AS TotalGuests,
-
-                    (
-                        SELECT COUNT(*)
-                        FROM employee e
-                        JOIN SelectedHotels h
-                            ON e.HotelID = h.HotelID
-                    ) AS TotalEmployees,
-
-                    (
-                        SELECT COUNT(*)
-                        FROM SelectedReservations
-                        WHERE Status IN ('CONFIRMED', 'CHECKED_IN')
-                    ) AS ActiveReservations,
-
-                    (
-                        SELECT COUNT(*)
-                        FROM SelectedReservations
-                        WHERE CheckInDate = CURRENT_DATE
-                          AND Status IN ('CONFIRMED', 'CHECKED_IN')
-                    ) AS TodayCheckIns,
-
-                    (
-                        SELECT COUNT(*)
-                        FROM SelectedReservations
-                        WHERE CheckOutDate = CURRENT_DATE
-                          AND Status IN ('CHECKED_IN', 'COMPLETED')
-                    ) AS TodayCheckOuts,
-
-                    (
-                        SELECT COALESCE(SUM(Amount), 0)
-                        FROM SelectedPayments
-                    ) AS TotalRevenue,
-
-                    (
-                        SELECT COALESCE(SUM(Amount), 0)
-                        FROM SelectedPayments
-                        WHERE YEAR(PaymentDate) = YEAR(CURRENT_DATE)
-                          AND MONTH(PaymentDate) = MONTH(CURRENT_DATE)
-                    ) AS MonthlyRevenue
-                """;
-
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            bindHotelFilter(statement, hotelId);
-
-            try (ResultSet rs = statement.executeQuery()) {
-
-                if (!rs.next()) {
-                    throw new SQLException(
-                            "Dashboard statistics were not returned.");
-                }
-
-                return new DashboardStatistics(
-                        rs.getLong("TotalHotels"),
-                        rs.getLong("TotalRooms"),
-                        rs.getLong("OperationalRooms"),
-                        rs.getLong("OccupiedRooms"),
-                        rs.getLong("AvailableRooms"),
-                        rs.getLong("TotalGuests"),
-                        rs.getLong("TotalEmployees"),
-                        rs.getLong("ActiveReservations"),
-                        rs.getLong("TodayCheckIns"),
-                        rs.getLong("TodayCheckOuts"),
-                        rs.getBigDecimal("TotalRevenue"),
-                        rs.getBigDecimal("MonthlyRevenue")
-                );
-            }
+            return new DashboardStatistics(totalHotels, totalRooms, operationalRooms, occupiedRooms, availableRooms, totalGuests, totalEmployees, activeReservations, todayCheckIns, todayCheckOuts, totalRevenue, monthlyRevenue);
 
         } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to retrieve dashboard statistics.", e);
+            throw new DatabaseException("Failed to retrieve dashboard statistics.", e);
         }
     }
 
@@ -186,35 +54,29 @@ public class StatisticsRepository {
      * Retrieves monthly revenue for the current month
      * and the previous eleven calendar months.
      *
-     * @param hotelId the hotel identifier, or null for all hotels
+     * @param hotelId the hotel ID, or null for all hotels
      * @return monthly revenue records in chronological order
      * @throws DatabaseException if the retrieval fails
      */
     public List<MonthlyRevenue> findMonthlyRevenue (Integer hotelId) {
+
         String sql = """
-                SELECT
-                    YEAR(p.PaymentDate) AS RevenueYear,
-                    MONTH(p.PaymentDate) AS RevenueMonth,
-                    SUM(p.Amount) AS Revenue
+                SELECT YEAR(p.PaymentDate) AS RevenueYear,
+                       MONTH(p.PaymentDate) AS RevenueMonth,
+                       SUM(p.Amount) AS Revenue
                 FROM payment p
                 JOIN reservation res
                     ON p.ReservationID = res.ReservationID
                 WHERE (? IS NULL OR res.HotelID = ?)
                   AND p.PaymentDate >= DATE_SUB(
-                      CAST(DATE_FORMAT(
-                          CURRENT_DATE, '%Y-%m-01'
-                      ) AS DATE),
+                      DATE_FORMAT(CURRENT_DATE, '%Y-%m-01'),
                       INTERVAL 11 MONTH
                   )
                   AND p.PaymentDate < DATE_ADD(
-                      CAST(DATE_FORMAT(
-                          CURRENT_DATE, '%Y-%m-01'
-                      ) AS DATE),
+                      DATE_FORMAT(CURRENT_DATE, '%Y-%m-01'),
                       INTERVAL 1 MONTH
                   )
-                GROUP BY
-                    YEAR(p.PaymentDate),
-                    MONTH(p.PaymentDate)
+                GROUP BY YEAR(p.PaymentDate), MONTH(p.PaymentDate)
                 ORDER BY RevenueYear, RevenueMonth
                 """;
 
@@ -223,7 +85,7 @@ public class StatisticsRepository {
         try (Connection connection = ConnectionFactory.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            bindHotelFilter(statement, hotelId);
+            bindParameters(statement, hotelId, hotelId);
 
             try (ResultSet rs = statement.executeQuery()) {
 
@@ -252,15 +114,14 @@ public class StatisticsRepository {
     /**
      * Retrieves the number of reservations in each status.
      *
-     * @param hotelId the hotel identifier, or null for all hotels
+     * @param hotelId the hotel ID, or null for all hotels
      * @return reservation status counts
      * @throws DatabaseException if the retrieval fails
      */
     public List<StatusCount> findReservationStatusCounts (Integer hotelId) {
+
         String sql = """
-                SELECT
-                    Status,
-                    COUNT(*) AS RecordCount
+                SELECT Status, COUNT(*) AS RecordCount
                 FROM reservation
                 WHERE (? IS NULL OR HotelID = ?)
                 GROUP BY Status
@@ -273,15 +134,15 @@ public class StatisticsRepository {
     /**
      * Retrieves the number of rooms in each operational status.
      *
-     * @param hotelId the hotel identifier, or null for all hotels
+     * @param hotelId the hotel ID, or null for all hotels
      * @return room operational status counts
      * @throws DatabaseException if the retrieval fails
      */
     public List<StatusCount> findRoomStatusCounts (Integer hotelId) {
+
         String sql = """
-                SELECT
-                    OperationalStatus AS Status,
-                    COUNT(*) AS RecordCount
+                SELECT OperationalStatus AS Status,
+                       COUNT(*) AS RecordCount
                 FROM room
                 WHERE (? IS NULL OR HotelID = ?)
                 GROUP BY OperationalStatus
@@ -292,118 +153,58 @@ public class StatisticsRepository {
     }
 
     /**
-     * Retrieves individual hotel performance statistics.
+     * Retrieves individual performance statistics for hotels.
      *
-     * @param hotelId the hotel identifier, or null for all hotels
-     * @return a list of hotel performance records
+     * @param hotelId the hotel ID, or null for all hotels
+     * @return hotel performance statistics
      * @throws DatabaseException if the retrieval fails
      */
     public List<HotelStatistics> findHotelStatistics (Integer hotelId) {
+
         String sql = """
-                WITH SelectedHotels AS (
-                    SELECT HotelID, Name
-                    FROM hotel
-                    WHERE (? IS NULL OR HotelID = ?)
-                ),
-                RoomStatistics AS (
-                    SELECT
-                        r.HotelID,
-                        COUNT(*) AS TotalRooms,
-                        SUM(
-                            CASE
-                                WHEN r.OperationalStatus = 'OPERATIONAL'
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS OperationalRooms
-                    FROM room r
-                    JOIN SelectedHotels h
-                        ON r.HotelID = h.HotelID
-                    GROUP BY r.HotelID
-                ),
-                OccupancyStatistics AS (
-                    SELECT
-                        r.HotelID,
-                        COUNT(DISTINCT r.RoomID) AS OccupiedRooms
-                    FROM room r
-                    JOIN SelectedHotels h
-                        ON r.HotelID = h.HotelID
-                    JOIN reservation_room rr
-                        ON r.RoomID = rr.RoomID
-                    JOIN reservation res
-                        ON rr.ReservationID = res.ReservationID
-                    WHERE r.OperationalStatus = 'OPERATIONAL'
-                      AND res.Status = 'CHECKED_IN'
-                      AND res.HotelID = r.HotelID
-                    GROUP BY r.HotelID
-                ),
-                ReservationStatistics AS (
-                    SELECT
-                        res.HotelID,
-                        COUNT(*) AS ActiveReservations
-                    FROM reservation res
-                    JOIN SelectedHotels h
-                        ON res.HotelID = h.HotelID
-                    WHERE res.Status IN ('CONFIRMED', 'CHECKED_IN')
-                    GROUP BY res.HotelID
-                ),
-                RevenueStatistics AS (
-                    SELECT
-                        res.HotelID,
-                        SUM(p.Amount) AS TotalRevenue
-                    FROM payment p
-                    JOIN reservation res
-                        ON p.ReservationID = res.ReservationID
-                    JOIN SelectedHotels h
-                        ON res.HotelID = h.HotelID
-                    GROUP BY res.HotelID
-                )
-                SELECT
-                    h.HotelID,
-                    h.Name AS HotelName,
-                    COALESCE(r.TotalRooms, 0) AS TotalRooms,
-                    COALESCE(r.OperationalRooms, 0) AS OperationalRooms,
-                    COALESCE(o.OccupiedRooms, 0) AS OccupiedRooms,
-                    COALESCE(
-                        res.ActiveReservations, 0
-                    ) AS ActiveReservations,
-                    COALESCE(p.TotalRevenue, 0) AS TotalRevenue
-                FROM SelectedHotels h
-                LEFT JOIN RoomStatistics r
-                    ON h.HotelID = r.HotelID
-                LEFT JOIN OccupancyStatistics o
-                    ON h.HotelID = o.HotelID
-                LEFT JOIN ReservationStatistics res
-                    ON h.HotelID = res.HotelID
-                LEFT JOIN RevenueStatistics p
-                    ON h.HotelID = p.HotelID
-                ORDER BY h.HotelID
+                SELECT HotelID, Name
+                FROM hotel
+                WHERE (? IS NULL OR HotelID = ?)
+                ORDER BY HotelID
                 """;
 
+        List<HotelSummary> hotels = new ArrayList<>();
         List<HotelStatistics> statistics = new ArrayList<>();
 
-        try (Connection connection = ConnectionFactory.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (Connection connection = ConnectionFactory.getConnection()) {
 
-            bindHotelFilter(statement, hotelId);
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            try (ResultSet rs = statement.executeQuery()) {
+                bindParameters(statement, hotelId, hotelId);
 
-                while (rs.next()) {
+                try (ResultSet rs = statement.executeQuery()) {
 
-                    statistics.add(new HotelStatistics(
-                            rs.getInt("HotelID"),
-                            rs.getString("HotelName"),
-                            rs.getLong("TotalRooms"),
-                            rs.getLong("OperationalRooms"),
-                            rs.getLong("OccupiedRooms"),
-                            rs.getLong("ActiveReservations"),
-                            rs.getBigDecimal("TotalRevenue")
-                    ));
+                    while (rs.next()) {
+
+                        hotels.add(new HotelSummary(
+                                rs.getInt("HotelID"),
+                                rs.getString("Name")
+                        ));
+                    }
                 }
-
-                return statistics;
             }
+
+            for (HotelSummary hotel : hotels) {
+
+                int id = hotel.id();
+
+                statistics.add(new HotelStatistics(
+                        id,
+                        hotel.name(),
+                        countRooms(connection, id),
+                        countOperationalRooms(connection, id),
+                        countOccupiedRooms(connection, id),
+                        countActiveReservations(connection, id),
+                        calculateTotalRevenue(connection, id)
+                ));
+            }
+
+            return statistics;
 
         } catch (SQLException e) {
             throw new DatabaseException(
@@ -411,12 +212,280 @@ public class StatisticsRepository {
         }
     }
 
+    // ---------------------------------------------- Count Queries
+
     /**
-     * Executes a status aggregation query.
+     * Counts all registered hotels.
+     *
+     * @param connection the existing database connection
+     * @return the total number of hotels
+     * @throws SQLException if the query fails
+     */
+    private long countHotels (Connection connection) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM hotel";
+        return executeCount(connection, sql);
+    }
+
+    /**
+     * Counts rooms belonging to the selected hotels.
+     *
+     * @param connection the existing database connection
+     * @param hotelId the hotel ID, or null for all hotels
+     * @return the total number of rooms
+     * @throws SQLException if the query fails
+     */
+    private long countRooms (Connection connection, Integer hotelId) throws SQLException {
+        String sql = """
+                SELECT COUNT(*)
+                FROM room
+                WHERE (? IS NULL OR HotelID = ?)
+                """;
+
+        return executeCount(connection, sql, hotelId, hotelId);
+    }
+
+    /**
+     * Counts rooms with operational status.
+     *
+     * @param connection the existing database connection
+     * @param hotelId the hotel ID, or null for all hotels
+     * @return the number of operational rooms
+     * @throws SQLException if the query fails
+     */
+    private long countOperationalRooms (Connection connection, Integer hotelId) throws SQLException {
+        String sql = """
+                SELECT COUNT(*)
+                FROM room
+                WHERE (? IS NULL OR HotelID = ?)
+                  AND OperationalStatus = 'OPERATIONAL'
+                """;
+
+        return executeCount(connection, sql, hotelId, hotelId);
+    }
+
+    /**
+     * Counts distinct operational rooms assigned
+     * to checked-in reservations.
+     *
+     * @param connection the existing database connection
+     * @param hotelId the hotel ID, or null for all hotels
+     * @return the number of occupied operational rooms
+     * @throws SQLException if the query fails
+     */
+    private long countOccupiedRooms (Connection connection, Integer hotelId) throws SQLException {
+        String sql = """
+                SELECT COUNT(DISTINCT r.RoomID)
+                FROM room r
+                JOIN reservation_room rr
+                     ON r.RoomID = rr.RoomID
+                JOIN reservation res
+                     ON rr.ReservationID = res.ReservationID
+                WHERE (? IS NULL OR r.HotelID = ?)
+                AND r.OperationalStatus = 'OPERATIONAL'
+                AND res.Status = 'CHECKED_IN'
+        """;
+
+        return executeCount(connection, sql, hotelId, hotelId);
+    }
+
+    /**
+     * Counts all registered guests when no hotel is selected,
+     * or distinct guests who have reservations at a specific hotel.
+     *
+     * @param connection the existing database connection
+     * @param hotelId the hotel ID, or null for all hotels
+     * @return the number of guests
+     * @throws SQLException if the query fails
+     */
+    private long countGuests (Connection connection, Integer hotelId) throws SQLException {
+        if (hotelId == null) {
+            String sql = "SELECT COUNT(*) FROM guest";
+            return executeCount(connection, sql);
+        }
+
+        String sql = """
+                SELECT COUNT(DISTINCT GuestID)
+                FROM reservation
+                WHERE HotelID = ?
+                """;
+
+        return executeCount(connection, sql, hotelId);
+    }
+
+    /**
+     * Counts employees belonging to the selected hotels.
+     *
+     * @param connection the existing database connection
+     * @param hotelId the hotel ID, or null for all hotels
+     * @return the number of employees
+     * @throws SQLException if the query fails
+     */
+    private long countEmployees (Connection connection, Integer hotelId) throws SQLException {
+        String sql = """
+                SELECT COUNT(*)
+                FROM employee
+                WHERE (? IS NULL OR HotelID = ?)
+                """;
+
+        return executeCount(connection, sql, hotelId, hotelId);
+    }
+
+    /**
+     * Counts confirmed and checked-in reservations.
+     *
+     * @param connection the existing database connection
+     * @param hotelId the hotel ID, or null for all hotels
+     * @return the number of active reservations
+     * @throws SQLException if the query fails
+     */
+    private long countActiveReservations (Connection connection, Integer hotelId) throws SQLException {
+        String sql = """
+                SELECT COUNT(*)
+                FROM reservation
+                WHERE (? IS NULL OR HotelID = ?)
+                  AND Status IN ('CONFIRMED', 'CHECKED_IN')
+                """;
+
+        return executeCount(connection, sql, hotelId, hotelId);
+    }
+
+    /**
+     * Counts confirmed and checked-in reservations
+     * scheduled to arrive today.
+     *
+     * @param connection the existing database connection
+     * @param hotelId the hotel ID, or null for all hotels
+     * @return the number of today's check-ins
+     * @throws SQLException if the query fails
+     */
+    private long countTodayCheckIns (Connection connection, Integer hotelId) throws SQLException {
+        String sql = """
+                SELECT COUNT(*)
+                FROM reservation
+                WHERE (? IS NULL OR HotelID = ?)
+                  AND CheckInDate = CURRENT_DATE
+                  AND Status IN ('CONFIRMED', 'CHECKED_IN')
+                """;
+
+        return executeCount(connection, sql, hotelId, hotelId);
+    }
+
+    /**
+     * Counts checked-in and completed reservations
+     * scheduled to depart today.
+     *
+     * @param connection the existing database connection
+     * @param hotelId the hotel ID, or null for all hotels
+     * @return the number of today's check-outs
+     * @throws SQLException if the query fails
+     */
+    private long countTodayCheckOuts (Connection connection, Integer hotelId) throws SQLException {
+        String sql = """
+                SELECT COUNT(*)
+                FROM reservation
+                WHERE (? IS NULL OR HotelID = ?)
+                  AND CheckOutDate = CURRENT_DATE
+                  AND Status IN ('CHECKED_IN', 'COMPLETED')
+                """;
+
+        return executeCount(connection, sql, hotelId, hotelId);
+    }
+
+    // ---------------------------------------------- Revenue Queries
+
+    /**
+     * Calculates the total amount of recorded payments.
+     *
+     * @param connection the existing database connection
+     * @param hotelId the hotel ID, or null for all hotels
+     * @return the total revenue
+     * @throws SQLException if the query fails
+     */
+    private BigDecimal calculateTotalRevenue (Connection connection, Integer hotelId) throws SQLException {
+        String sql = """
+                SELECT COALESCE(SUM(p.Amount), 0)
+                FROM payment p
+                JOIN reservation res
+                    ON p.ReservationID = res.ReservationID
+                WHERE (? IS NULL OR res.HotelID = ?)
+                """;
+
+        return executeRevenue(connection, sql, hotelId, hotelId);
+    }
+
+    /**
+     * Calculates the total amount of payments recorded
+     * during the current calendar month.
+     *
+     * @param connection the existing database connection
+     * @param hotelId the hotel ID, or null for all hotels
+     * @return the current month's revenue
+     * @throws SQLException if the query fails
+     */
+    private BigDecimal calculateMonthlyRevenue (Connection connection, Integer hotelId) throws SQLException {
+        String sql = """
+                SELECT COALESCE(SUM(p.Amount), 0)
+                FROM payment p
+                JOIN reservation res
+                    ON p.ReservationID = res.ReservationID
+                WHERE (? IS NULL OR res.HotelID = ?)
+                  AND YEAR(p.PaymentDate) = YEAR(CURRENT_DATE)
+                  AND MONTH(p.PaymentDate) = MONTH(CURRENT_DATE)
+                """;
+
+        return executeRevenue(connection, sql, hotelId, hotelId);
+    }
+
+    // ---------------------------------------------- JDBC Helpers
+
+    /**
+     * Executes an aggregate query returning a single count.
+     *
+     * @param connection the existing database connection
+     * @param sql the SQL query
+     * @param parameters the optional SQL parameter values
+     * @return the calculated count
+     * @throws SQLException if the query fails
+     */
+    private long executeCount (Connection connection, String sql, Integer... parameters) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            bindParameters(statement, parameters);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                rs.next();
+
+                return rs.getLong(1);
+            }
+        }
+    }
+
+    /**
+     * Executes an aggregate query returning a monetary value.
+     *
+     * @param connection the existing database connection
+     * @param sql the SQL query
+     * @param parameters the optional SQL parameter values
+     * @return the calculated revenue
+     * @throws SQLException if the query fails
+     */
+    private BigDecimal executeRevenue (Connection connection, String sql, Integer... parameters) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            bindParameters(statement, parameters);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                rs.next();
+
+                return rs.getBigDecimal(1);
+            }
+        }
+    }
+
+    /**
+     * Executes a grouped status aggregation query.
      *
      * @param sql the SQL aggregation query
-     * @param hotelId the optional hotel identifier
-     * @return a list of status counts
+     * @param hotelId the hotel ID, or null for all hotels
+     * @return the status counts
      * @throws DatabaseException if the retrieval fails
      */
     private List<StatusCount> findStatusCounts (String sql, Integer hotelId) {
@@ -424,38 +493,43 @@ public class StatisticsRepository {
 
         try (Connection connection = ConnectionFactory.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            bindHotelFilter(statement, hotelId);
+            bindParameters(statement, hotelId, hotelId);
 
             try (ResultSet rs = statement.executeQuery()) {
-
                 while (rs.next()) {
-
-                    counts.add(new StatusCount(
-                            rs.getString("Status"),
-                            rs.getLong("RecordCount")
-                    ));
+                    counts.add(new StatusCount(rs.getString("Status"), rs.getLong("RecordCount")));
                 }
 
                 return counts;
             }
 
         } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Failed to retrieve status statistics.", e);
+            throw new DatabaseException("Failed to retrieve status statistics.", e);
         }
     }
 
     /**
-     * Binds the optional hotel filter to the first two
-     * parameters of a prepared statement.
+     * Binds integer parameters to a prepared statement
+     * in their corresponding order.
      *
      * @param statement the prepared statement
-     * @param hotelId the hotel identifier, or null for all hotels
+     * @param parameters the parameter values, including null values
      * @throws SQLException if parameter binding fails
      */
-    private void bindHotelFilter (PreparedStatement statement, Integer hotelId) throws SQLException {
-        statement.setObject(1, hotelId, Types.INTEGER);
-        statement.setObject(2, hotelId, Types.INTEGER);
+    private void bindParameters (PreparedStatement statement, Integer... parameters) throws SQLException {
+        for (int i = 0; i < parameters.length; i++) {
+            statement.setObject(i + 1, parameters[i], Types.INTEGER);
+        }
     }
+
+    // ---------------------------------------------- Internal Record
+
+    /**
+     * Stores basic hotel information while retrieving
+     * individual hotel statistics.
+     *
+     * @param id the hotel ID
+     * @param name the hotel name
+     */
+    private record HotelSummary(int id, String name) { }
 }
