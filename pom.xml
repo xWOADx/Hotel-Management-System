@@ -4,107 +4,111 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
          http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
+    <!-- POM Model Version -->
     <modelVersion>4.0.0</modelVersion>
 
+    <!-- Project Identification -->
     <groupId>com.hotel</groupId>
     <artifactId>hotel-management-system</artifactId>
     <version>1.0-SNAPSHOT</version>
 
+    <!-- Project Properties -->
     <properties>
+        <!-- Java Version -->
+        <maven.compiler.release>25</maven.compiler.release>
+        <!-- Source File Encoding -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Dependency Versions -->
         <atlantafx.version>2.0.1</atlantafx.version>
         <ikonli.version>12.3.1</ikonli.version>
-        <maven.compiler.release>25</maven.compiler.release>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <javafx.version>25</javafx.version>
         <mysql.connector.version>9.5.0</mysql.connector.version>
         <junit.version>6.0.1</junit.version>
     </properties>
 
+    <!-- Project Dependencies -->
     <dependencies>
-
-        <!-- JavaFX Controls -->
+        <!-- JavaFX Controls: Provides GUI components -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
             <version>${javafx.version}</version>
         </dependency>
-
-        <!-- JavaFX Media -->
+        <!-- JavaFX Media: Provides audio and video playback -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-media</artifactId>
             <version>${javafx.version}</version>
         </dependency>
-
-        <!-- AtlantaFX -->
+        <!-- AtlantaFX: Provides modern JavaFX themes -->
         <dependency>
             <groupId>io.github.mkpaz</groupId>
             <artifactId>atlantafx-base</artifactId>
             <version>${atlantafx.version}</version>
         </dependency>
-
-        <!-- Ikonli JavaFX -->
+        <!-- Ikonli JavaFX: Provides icon integration for JavaFX -->
         <dependency>
             <groupId>org.kordamp.ikonli</groupId>
             <artifactId>ikonli-javafx</artifactId>
             <version>${ikonli.version}</version>
         </dependency>
-
-        <!-- Material Design Icons -->
+        <!-- Material Design Icons: Provides an icon collection -->
         <dependency>
             <groupId>org.kordamp.ikonli</groupId>
             <artifactId>ikonli-materialdesign2-pack</artifactId>
             <version>${ikonli.version}</version>
         </dependency>
-
-        <!-- JavaFX FXML -->
+        <!-- JavaFX FXML: Supports XML-based user interfaces -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-fxml</artifactId>
             <version>${javafx.version}</version>
         </dependency>
-
-        <!-- MySQL JDBC Driver -->
+        <!-- MySQL JDBC Driver: Enables MySQL database connectivity -->
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <version>${mysql.connector.version}</version>
         </dependency>
-
-        <!-- Unit Testing -->
+        <!-- JUnit Jupiter: Provides unit testing support -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
-
     </dependencies>
 
+    <!-- Build Configuration -->
     <build>
+        <!-- Maven Build Plugins -->
         <plugins>
+            <!-- Exec Maven Plugin: Runs the CLI application -->
+            <!-- Command: mvnw exec:java -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.5.0</version>
-
                 <configuration>
                     <mainClass>com.hotel.app.CLIApplication</mainClass>
                 </configuration>
             </plugin>
-            <!-- Java Compiler -->
+            <!-- Maven Compiler Plugin: Compiles Java source files -->
+            <!-- Command: mvnw compile -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.14.1</version>
             </plugin>
-            <!-- Unit Test Execution -->
+            <!-- Maven Surefire Plugin: Executes unit tests -->
+            <!-- Command: mvnw test -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.4</version>
             </plugin>
-            <!-- JavaFX Application Launcher -->
+            <!-- JavaFX Maven Plugin: Runs the JavaFX GUI application -->
+            <!-- Command: mvnw javafx:run -->
             <plugin>
                 <groupId>org.openjfx</groupId>
                 <artifactId>javafx-maven-plugin</artifactId>
@@ -113,8 +117,6 @@
                     <mainClass>com.hotel/com.hotel.app.HotelApplication</mainClass>
                 </configuration>
             </plugin>
-
         </plugins>
     </build>
-
 </project>

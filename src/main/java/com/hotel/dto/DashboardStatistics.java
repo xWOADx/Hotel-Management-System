@@ -26,7 +26,6 @@ public record DashboardStatistics(
      * @return the occupancy percentage
      */
     public double occupancyRate() {
-
         return operationalRooms == 0 ? 0.0 : occupiedRooms * 100.0 / operationalRooms;
     }
 }

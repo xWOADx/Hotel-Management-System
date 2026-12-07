@@ -20,7 +20,6 @@ import java.util.Set;
  * validation, status management and relationship retrieval.
  */
 public class ReservationService {
-
     private final ReservationRepository reservationRepository;
     private final ReservationRoomRepository reservationRoomRepository;
     private final RoomRepository roomRepository;
@@ -50,6 +49,7 @@ public class ReservationService {
         this.roomTypeRepository = roomTypeRepository;
     }
 
+    // ---------------------------------------------- Reservation CURD
     /**
      * Creates a reservation with at least one assigned room.
      *
@@ -121,27 +121,6 @@ public class ReservationService {
         }
 
         return reservationId;
-    }
-
-    /**
-     * Retrieves a reservation by its unique ID.
-     *
-     * @param reservationId the reservation ID
-     * @return an Optional containing the reservation if found
-     */
-    public Optional<Reservation> findById (int reservationId) {
-        ValidationUtils.requirePositiveId(reservationId, "Reservation ID");
-
-        return reservationRepository.findById(reservationId);
-    }
-
-    /**
-     * Retrieves all reservations.
-     *
-     * @return a list of all reservations
-     */
-    public List<Reservation> findAll () {
-        return reservationRepository.findAll();
     }
 
     /**
@@ -254,6 +233,27 @@ public class ReservationService {
     }
 
     /**
+     * Retrieves a reservation by its unique ID.
+     *
+     * @param reservationId the reservation ID
+     * @return an Optional containing the reservation if found
+     */
+    public Optional<Reservation> findById (int reservationId) {
+        ValidationUtils.requirePositiveId(reservationId, "Reservation ID");
+
+        return reservationRepository.findById(reservationId);
+    }
+
+    /**
+     * Retrieves all reservations.
+     *
+     * @return a list of all reservations
+     */
+    public List<Reservation> findAll () {
+        return reservationRepository.findAll();
+    }
+
+    /**
      * Searches for reservations using optional filters.
      *
      * @param hotelId the hotel ID, or null
@@ -334,6 +334,7 @@ public class ReservationService {
         return reservationRepository.update(cancelled);
     }
 
+    // ---------------------------------------------- Room CURD
     /**
      * Adds a room to an existing reservation.
      *
@@ -438,6 +439,16 @@ public class ReservationService {
     }
 
     /**
+     * Retrieves all reservation room assignments.
+     *
+     * @return all reservation room assignments
+     */
+    public List<ReservationRoom> getAllRoomAssignments () {
+        return reservationRoomRepository.findAll();
+    }
+
+    // ---------------------------------------------- Statistic
+    /**
      * Retrieves all rooms associated with a reservation.
      *
      * @param reservationId the reservation ID
@@ -531,6 +542,7 @@ public class ReservationService {
                         reservation.numberOfNights()));
     }
 
+    // ---------------------------------------------- Internal Helper
     /**
      * Retrieves a reservation or rejects a nonexistent ID.
      *
@@ -539,10 +551,7 @@ public class ReservationService {
      * @throws ValidationException if the reservation does not exist
      */
     private Reservation requireReservation (int reservationId) {
-
-        return findById(reservationId)
-                .orElseThrow(() -> new ValidationException(
-                        "Reservation does not exist."));
+        return findById(reservationId).orElseThrow(() -> new ValidationException("Reservation does not exist."));
     }
 
     /**
@@ -552,8 +561,7 @@ public class ReservationService {
      * @return true if confirmed or checked in
      */
     private boolean isActive (ReservationStatus status) {
-        return status == ReservationStatus.CONFIRMED
-                || status == ReservationStatus.CHECKED_IN;
+        return status == ReservationStatus.CONFIRMED || status == ReservationStatus.CHECKED_IN;
     }
 
     /**
@@ -564,10 +572,7 @@ public class ReservationService {
      */
     private void requireEditable (Reservation reservation) {
         if (!isActive(reservation.status())) {
-
-            throw new ValidationException(
-                    "Completed or cancelled reservations "
-                            + "cannot be modified.");
+            throw new ValidationException("Completed or cancelled reservations cannot be modified.");
         }
     }
 
@@ -578,30 +583,13 @@ public class ReservationService {
      * @throws ValidationException if an attribute is invalid
      */
     private void validateReservation (Reservation reservation) {
-
-        ValidationUtils.requireNonNull(
-                reservation, "Reservation");
-
-        ValidationUtils.requirePositiveId(
-                reservation.guestId(), "Guest ID");
-
-        ValidationUtils.requirePositiveId(
-                reservation.hotelId(), "Hotel ID");
-
-        ValidationUtils.requireDateRange(
-                reservation.checkInDate(),
-                reservation.checkOutDate());
-
-        ValidationUtils.requireNonNull(
-                reservation.status(), "Reservation status");
-
-        ValidationUtils.requireRange(
-                reservation.numOfAdults(),
-                "Number of adults", 1, 255);
-
-        ValidationUtils.requireRange(
-                reservation.numOfChildren(),
-                "Number of children", 0, 255);
+        ValidationUtils.requireNonNull(reservation, "Reservation");
+        ValidationUtils.requirePositiveId(reservation.guestId(), "Guest ID");
+        ValidationUtils.requirePositiveId(reservation.hotelId(), "Hotel ID");
+        ValidationUtils.requireDateRange(reservation.checkInDate(), reservation.checkOutDate());
+        ValidationUtils.requireNonNull(reservation.status(), "Reservation status");
+        ValidationUtils.requireRange(reservation.numOfAdults(), "Number of adults", 1, 255);
+        ValidationUtils.requireRange(reservation.numOfChildren(), "Number of children", 0, 255);
     }
 
     /**
@@ -727,37 +715,17 @@ public class ReservationService {
      * @throws ValidationException if the transition is invalid
      */
     private void validateStatusTransition (ReservationStatus current, ReservationStatus next) {
-
-        if (current == next) {
+        if (current == next)
             return;
-        }
 
         boolean valid = switch (current) {
-
-            case CONFIRMED ->
-                    next == ReservationStatus.CHECKED_IN
-                            || next == ReservationStatus.CANCELLED;
-
-            case CHECKED_IN ->
-                    next == ReservationStatus.COMPLETED;
-
+            case CONFIRMED -> next == ReservationStatus.CHECKED_IN || next == ReservationStatus.CANCELLED;
+            case CHECKED_IN -> next == ReservationStatus.COMPLETED;
             case COMPLETED, CANCELLED -> false;
         };
 
-        if (!valid) {
+        if (!valid)
+            throw new ValidationException("Invalid reservation status transition: " + current + " -> " + next);
 
-            throw new ValidationException(
-                    "Invalid reservation status transition: "
-                            + current + " -> " + next);
-        }
-    }
-
-    /**
-     * Retrieves all reservation room assignments.
-     *
-     * @return all reservation room assignments
-     */
-    public List<ReservationRoom> getAllRoomAssignments () {
-        return reservationRoomRepository.findAll();
     }
 }
