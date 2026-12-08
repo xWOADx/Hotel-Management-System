@@ -185,7 +185,6 @@ public class HotelRepository {
      * @throws DatabaseException if the search fails
      */
     public List<Hotel> search (String name, String city) {
-
         String sql = """
                 SELECT *
                 FROM hotel
@@ -234,4 +233,5 @@ public class HotelRepository {
                 rs.getObject("StarRating", Integer.class)
         );
     }
+
 }

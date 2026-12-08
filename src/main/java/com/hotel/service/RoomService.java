@@ -193,7 +193,7 @@ public class RoomService {
         ValidationUtils.requirePositiveId(roomId, "Room ID");
 
         List<Reservation> reservations = new ArrayList<>();
-        List<ReservationRoom> assignments = reservationRoomRepository.findByRoomId(roomId);
+        List<ReservationRoom> assignments = getReservationAssignments(roomId);
 
         for (ReservationRoom assignment : assignments) {
             Optional<Reservation> reservation = reservationRepository.findById(assignment.reservationId());

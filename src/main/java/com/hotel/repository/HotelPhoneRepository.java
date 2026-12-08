@@ -143,7 +143,6 @@ public class HotelPhoneRepository {
      * @throws DatabaseException if the retrieval fails
      */
     public List<HotelPhone> findByHotelId (int hotelId) {
-
         String sql = """
                 SELECT *
                 FROM hotel_phone

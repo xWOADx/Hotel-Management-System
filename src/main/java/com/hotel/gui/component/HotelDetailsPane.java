@@ -470,28 +470,21 @@ public final class HotelDetailsPane extends VBox {
 
                 () -> collectPhone(field)
 
-        ).ifPresent(phone -> {
+        ).ifPresent(phone ->
 
-            if (Objects.equals(
-                    phone, selected.phoneNumber())) {
+                EntityPageSupport.mutate(
 
-                return;
-            }
+                        context,
 
-            EntityPageSupport.mutate(
+                        () -> context.getApplicationContext()
+                                .getHotelService()
+                                .updatePhoneNumber(
+                                        selected.hotelId(),
+                                        selected.phoneNumber(),
+                                        phone),
 
-                    context,
-
-                    () -> context.getApplicationContext()
-                            .getHotelService()
-                            .updatePhoneNumber(
-                                    selected.hotelId(),
-                                    selected.phoneNumber(),
-                                    phone),
-
-                    "Phone number updated."
-            );
-        });
+                        "Phone number updated."
+                ));
     }
 
     /**

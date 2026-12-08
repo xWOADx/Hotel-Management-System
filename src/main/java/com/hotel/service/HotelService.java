@@ -189,7 +189,8 @@ public class HotelService {
      * @param oldPhoneNumber the existing contact number
      * @param newPhoneNumber the replacement contact number
      * @return true if a row is affected, false otherwise
-     * @throws ValidationException if the input is invalid
+     * @throws ValidationException if the input is invalid,
+     *         the replacement number equals the existing number,
      *         or the replacement number already exists
      */
     public boolean updatePhoneNumber (int hotelId, String oldPhoneNumber, String newPhoneNumber) {
@@ -197,7 +198,10 @@ public class HotelService {
         ValidationUtils.requireText(oldPhoneNumber, "Old phone number", 20);
         ValidationUtils.requirePhoneNumber(newPhoneNumber);
 
-        if (!oldPhoneNumber.equals(newPhoneNumber) && hotelPhoneRepository.findById(hotelId, newPhoneNumber).isPresent()) {
+        if (oldPhoneNumber.equals(newPhoneNumber))
+            throw new ValidationException("The new phone number must be different.");
+
+        if (hotelPhoneRepository.findById(hotelId, newPhoneNumber).isPresent()) {
             throw new ValidationException("This phone number already exists.");
         }
 
