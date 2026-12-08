@@ -1,7 +1,7 @@
 package com.hotel.exception;
 
 public class DatabaseException extends RuntimeException {
-    public DatabaseException (String message, Throwable cause) {
+    public DatabaseException(String message, Throwable cause) {
         super(message, cause);
     }
 }

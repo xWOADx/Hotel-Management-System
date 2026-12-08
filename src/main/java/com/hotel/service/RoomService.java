@@ -191,18 +191,7 @@ public class RoomService {
      */
     public List<Reservation> getReservations (int roomId) {
         ValidationUtils.requirePositiveId(roomId, "Room ID");
-
-        List<Reservation> reservations = new ArrayList<>();
-        List<ReservationRoom> assignments = getReservationAssignments(roomId);
-
-        for (ReservationRoom assignment : assignments) {
-            Optional<Reservation> reservation = reservationRepository.findById(assignment.reservationId());
-
-            if (reservation.isPresent())
-                reservations.add(reservation.get());
-        }
-
-        return reservations;
+        return reservationRepository.findByRoomId(roomId);
     }
 
     /**
@@ -226,9 +215,8 @@ public class RoomService {
      *         exist or the room type belongs to another hotel
      */
     private void validateRelationships (Room room) {
-        if (hotelRepository.findById(room.hotelId()).isEmpty()) {
+        if (hotelRepository.findById(room.hotelId()).isEmpty())
             throw new ValidationException("Hotel does not exist.");
-        }
 
         RoomType roomType = roomTypeRepository.findById(room.roomTypeId()).orElseThrow(
                 () -> new ValidationException("Room type does not exist."));

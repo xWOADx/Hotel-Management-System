@@ -2,14 +2,15 @@ package com.hotel.gui.component;
 
 import com.hotel.gui.GuiContext;
 import com.hotel.gui.util.EntityPageSupport;
-import com.hotel.gui.state.ApplicationData;
+import com.hotel.service.HotelService;
 import com.hotel.model.*;
 import com.hotel.util.ValidationUtils;
 
+import javafx.concurrent.Task;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
-import java.util.Objects;
+import java.util.List;
 
 /**
  * Displays hotel information and associated records.
@@ -18,7 +19,7 @@ public final class HotelDetailsPane extends VBox {
 
     private final GuiContext context;
 
-    private final ApplicationData data;
+    private Task<HotelRelationships> relationshipTask;
 
     private Hotel hotel;
 
@@ -61,8 +62,6 @@ public final class HotelDetailsPane extends VBox {
     public HotelDetailsPane(GuiContext context) {
 
         this.context = context;
-
-        this.data = context.getApplicationData();
 
         getStyleClass().add("card");
 
@@ -317,13 +316,35 @@ public final class HotelDetailsPane extends VBox {
     }
 
     /**
-     * Displays the selected hotel and all associated records.
+     * Displays the selected hotel and retrieves its
+     * associated records from the database.
      *
      * @param hotel the selected hotel
      */
     public void setHotel(Hotel hotel) {
 
         this.hotel = hotel;
+
+        if (relationshipTask != null) {
+
+            relationshipTask.cancel();
+
+            relationshipTask = null;
+        }
+
+        tabs.setDisable(true);
+
+        phones.getItems().clear();
+
+        rooms.getItems().clear();
+
+        roomTypes.getItems().clear();
+
+        reservations.getItems().clear();
+
+        employees.getItems().clear();
+
+        updateCounts();
 
         if (hotel == null) {
 
@@ -334,64 +355,103 @@ public final class HotelDetailsPane extends VBox {
 
             rating.setText("");
 
-            tabs.setDisable(true);
-
-            phones.getItems().clear();
-
-            rooms.getItems().clear();
-
-            roomTypes.getItems().clear();
-
-            reservations.getItems().clear();
-
-            employees.getItems().clear();
-
-        } else {
-
-            title.setText(hotel.name());
-
-            address.setText(
-                    hotel.street() + ", "
-                            + hotel.city() + ", "
-                            + hotel.region() + ", "
-                            + hotel.country());
-
-            rating.setText(
-                    hotel.starRating() == null
-                            ? "Not rated"
-                            : "★".repeat(hotel.starRating()));
-
-            tabs.setDisable(false);
-
-            int id = hotel.hotelId();
-
-            phones.getItems().setAll(
-                    data.getHotelPhones().stream()
-                            .filter(phone -> phone.hotelId() == id)
-                            .toList());
-
-            rooms.getItems().setAll(
-                    data.getRooms().stream()
-                            .filter(room -> room.hotelId() == id)
-                            .toList());
-
-            roomTypes.getItems().setAll(
-                    data.getRoomTypes().stream()
-                            .filter(type -> type.hotelId() == id)
-                            .toList());
-
-            reservations.getItems().setAll(
-                    data.getReservations().stream()
-                            .filter(reservation ->
-                                    reservation.hotelId() == id)
-                            .toList());
-
-            employees.getItems().setAll(
-                    data.getEmployees().stream()
-                            .filter(employee ->
-                                    employee.hotelId() == id)
-                            .toList());
+            return;
         }
+
+        title.setText(hotel.name());
+
+        address.setText(
+                hotel.street() + ", "
+                        + hotel.city() + ", "
+                        + hotel.region() + ", "
+                        + hotel.country());
+
+        rating.setText(
+                hotel.starRating() == null
+                        ? "Not rated"
+                        : "★".repeat(hotel.starRating()));
+
+        int id = hotel.hotelId();
+
+        HotelService service = context
+                .getApplicationContext()
+                .getHotelService();
+
+        relationshipTask = context.getTaskManager().execute(
+
+                () -> new HotelRelationships(
+
+                        service.getPhoneNumbers(id),
+
+                        service.getRooms(id),
+
+                        service.getRoomTypes(id),
+
+                        service.getReservations(id),
+
+                        service.getEmployees(id)
+                ),
+
+                records -> {
+
+                    relationshipTask = null;
+
+                    phones.getItems().setAll(
+                            records.phones());
+
+                    rooms.getItems().setAll(
+                            records.rooms());
+
+                    roomTypes.getItems().setAll(
+                            records.roomTypes());
+
+                    reservations.getItems().setAll(
+                            records.reservations());
+
+                    employees.getItems().setAll(
+                            records.employees());
+
+                    updateCounts();
+
+                    tabs.setDisable(false);
+                },
+
+                error -> {
+
+                    relationshipTask = null;
+
+                    String message = error.getMessage();
+
+                    context.getNotificationManager().error(
+                            message == null || message.isBlank()
+                                    ? "Failed to load hotel details."
+                                    : message);
+                }
+        );
+    }
+
+    /**
+     * Holds the associated records retrieved
+     * for a selected hotel.
+     */
+    private record HotelRelationships(
+
+            List<HotelPhone> phones,
+
+            List<Room> rooms,
+
+            List<RoomType> roomTypes,
+
+            List<Reservation> reservations,
+
+            List<Employee> employees
+    ) {
+    }
+
+    /**
+     * Updates the hotel overview counters.
+     */
+    private void updateCounts() {
 
         roomCount.setText(
                 String.valueOf(rooms.getItems().size()));

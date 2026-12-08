@@ -1,13 +1,14 @@
 package com.hotel.gui.component;
 
 import com.hotel.gui.GuiContext;
-import com.hotel.gui.state.ApplicationData;
 import com.hotel.gui.util.EntityPageSupport;
 import com.hotel.model.Hotel;
 import com.hotel.model.Room;
 import com.hotel.model.RoomType;
 import com.hotel.model.OperationalStatus;
+import com.hotel.service.RoomTypeService;
 
+import javafx.concurrent.Task;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
@@ -18,7 +19,9 @@ import java.util.List;
  */
 public final class RoomTypeDetailsPane extends VBox {
 
-    private final ApplicationData data;
+    private final GuiContext context;
+
+    private Task<RoomTypeRelationships> relationshipTask;
 
     private final Label title = new Label();
 
@@ -52,7 +55,7 @@ public final class RoomTypeDetailsPane extends VBox {
      */
     public RoomTypeDetailsPane(GuiContext context) {
 
-        data = context.getApplicationData();
+        this.context = context;
 
         getStyleClass().add("card");
 
@@ -242,20 +245,26 @@ public final class RoomTypeDetailsPane extends VBox {
     }
 
     /**
-     * Displays a room type and all its associated records.
+     * Displays a room type and retrieves its associated
+     * records from the database.
      *
      * @param roomType the selected room type
      */
     public void setRoomType(RoomType roomType) {
 
-        if (roomType == null) {
+        if (relationshipTask != null) {
 
-            clear();
+            relationshipTask.cancel();
+
+            relationshipTask = null;
+        }
+
+        clear();
+
+        if (roomType == null) {
 
             return;
         }
-
-        tabs.setDisable(false);
 
         title.setText(roomType.typeName());
 
@@ -277,47 +286,74 @@ public final class RoomTypeDetailsPane extends VBox {
         price.setText(
                 roomType.basePrice().toPlainString());
 
-        List<Room> associatedRooms =
-                data.getRooms().stream()
+        int id = roomType.roomTypeId();
 
-                        .filter(room ->
+        RoomTypeService service = context
+                .getApplicationContext()
+                .getRoomTypeService();
 
-                                room.roomTypeId()
-                                        == roomType.roomTypeId()
+        relationshipTask = context.getTaskManager().execute(
 
-                                        && room.hotelId()
-                                        == roomType.hotelId())
+                () -> new RoomTypeRelationships(
 
-                        .toList();
+                        service.getRooms(id),
 
-        rooms.getItems().setAll(associatedRooms);
+                        service.getHotel(id).orElse(null)
+                ),
 
-        totalRooms.setText(
-                String.valueOf(associatedRooms.size()));
+                records -> {
 
-        long operational = associatedRooms.stream()
+                    relationshipTask = null;
 
-                .filter(room ->
-                        room.operationalStatus()
-                                == OperationalStatus.OPERATIONAL)
+                    rooms.getItems().setAll(records.rooms());
 
-                .count();
+                    totalRooms.setText(
+                            String.valueOf(records.rooms().size()));
 
-        operationalRooms.setText(
-                String.valueOf(operational));
+                    long operational = records.rooms().stream()
 
-        Hotel associatedHotel =
-                data.getHotels().stream()
+                            .filter(room ->
+                                    room.operationalStatus()
+                                            == OperationalStatus.OPERATIONAL)
 
-                        .filter(hotel ->
-                                hotel.hotelId()
-                                        == roomType.hotelId())
+                            .count();
 
-                        .findFirst()
+                    operationalRooms.setText(
+                            String.valueOf(operational));
 
-                        .orElse(null);
+                    displayHotel(records.hotel());
 
-        displayHotel(associatedHotel);
+                    tabs.setDisable(false);
+                },
+
+                error -> {
+
+                    relationshipTask = null;
+
+                    String message = error.getMessage();
+
+                    context.getNotificationManager().error(
+
+                            message == null || message.isBlank()
+
+                                    ? "Failed to load room type details."
+
+                                    : message
+                    );
+                }
+        );
+    }
+
+    /**
+     * Holds the associated records retrieved
+     * for a selected room type.
+     */
+    private record RoomTypeRelationships(
+
+            List<Room> rooms,
+
+            Hotel hotel
+    ) {
     }
 
     /**

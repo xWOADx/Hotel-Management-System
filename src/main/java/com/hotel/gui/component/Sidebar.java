@@ -25,24 +25,14 @@ import java.util.Map;
  * Provides the application's collapsible navigation sidebar.
  */
 public final class Sidebar extends VBox {
-
     private final GuiContext context;
     private final NavigationManager navigationManager;
 
-    private final Map<Page, Button> navigationButtons =
-            new EnumMap<>(Page.class);
-
+    private final Map<Page, Button> navigationButtons = new EnumMap<>(Page.class);
     private final VBox brandText = new VBox(2);
-
-    private final Label mainHeading =
-            new Label("WORKSPACE");
-
-    private final Label systemHeading =
-            new Label("SYSTEM");
-
-    private final Label footerLabel =
-            new Label("AUREL  •  Version 1.0");
-
+    private final Label mainHeading = new Label("WORKSPACE");
+    private final Label systemHeading = new Label("SYSTEM");
+    private final Label footerLabel = new Label("AUREL  •  Version 1.0");
     private final Button collapseButton = new Button();
 
     /**
@@ -51,9 +41,7 @@ public final class Sidebar extends VBox {
      * @param context the graphical application context
      * @param navigationManager the navigation manager
      */
-    public Sidebar(
-            GuiContext context,
-            NavigationManager navigationManager) {
+    public Sidebar(GuiContext context, NavigationManager navigationManager) {
 
         this.context = context;
         this.navigationManager = navigationManager;

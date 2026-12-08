@@ -7,12 +7,16 @@ import com.hotel.gui.util.EntityPageSupport;
 import com.hotel.model.*;
 import com.hotel.service.ReservationService;
 
+import javafx.concurrent.Task;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * Displays reservation details and manages room associations.
@@ -26,6 +30,11 @@ public final class ReservationDetailsPane extends VBox {
     private final ReservationService service;
 
     private Reservation reservation;
+
+    private Task<ReservationRelationships> relationshipTask;
+
+    private final Map<Integer, Room> roomIndex =
+            new HashMap<>();
 
     private final Label title = new Label();
 
@@ -277,6 +286,8 @@ public final class ReservationDetailsPane extends VBox {
 
         return reservation != null
 
+                && !tabs.isDisable()
+
                 && (reservation.status()
                 == ReservationStatus.CONFIRMED
 
@@ -291,6 +302,8 @@ public final class ReservationDetailsPane extends VBox {
 
         boolean disabled = !isEditable()
 
+                || relationshipTask != null
+
                 || context.getTaskManager().isBusy();
 
         boolean noSelection = assignments.getSelectionModel()
@@ -304,41 +317,43 @@ public final class ReservationDetailsPane extends VBox {
     }
 
     /**
-     * Resolves a room number.
+     * Resolves a room number using the retrieved rooms.
      *
      * @param roomId the room identifier
      * @return the room number
      */
     private String resolveRoomNumber(int roomId) {
 
-        return data.getRooms().stream()
+        Room room = roomIndex.get(roomId);
 
-                .filter(room -> room.roomId() == roomId)
-
-                .map(Room::roomNumber)
-
-                .findFirst()
-
-                .orElse("#" + roomId);
+        return room == null
+                ? "#" + roomId
+                : room.roomNumber();
     }
 
     /**
-     * Displays the reservation and all associated records.
+     * Displays the reservation and retrieves all
+     * associated records from the database.
      *
      * @param value the selected reservation
      */
     public void setReservation(Reservation value) {
 
+        if (relationshipTask != null) {
+
+            relationshipTask.cancel();
+
+            relationshipTask = null;
+        }
+
         reservation = value;
+
+        clear();
 
         if (value == null) {
 
-            clear();
-
             return;
         }
-
-        tabs.setDisable(false);
 
         title.setText(
                 "Reservation #" + value.reservationId());
@@ -356,76 +371,119 @@ public final class ReservationDetailsPane extends VBox {
                         + value.checkOutDate()
         );
 
-        assignments.getItems().setAll(
-
-                data.getReservationRooms().stream()
-
-                        .filter(assignment ->
-                                assignment.reservationId()
-                                        == value.reservationId())
-
-                        .toList()
-        );
-
-        assignments.refresh();
-
         nights.setText(
                 String.valueOf(value.numberOfNights()));
 
-        roomCount.setText(
-                String.valueOf(assignments.getItems().size()));
+        int id = value.reservationId();
 
-        BigDecimal cost = assignments.getItems().stream()
+        relationshipTask = context.getTaskManager().execute(
 
-                .map(ReservationRoom::nightlyRate)
+                () -> new ReservationRelationships(
 
-                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                        service.getRoomAssignments(id),
 
-                .multiply(BigDecimal.valueOf(
-                        value.numberOfNights()));
+                        service.getRooms(id),
 
-        total.setText(cost.toPlainString());
+                        service.getGuest(id),
 
-        displayGuest();
+                        service.getHotel(id),
 
-        displayHotel();
+                        service.getPayment(id)
+                ),
 
-        displayPayment();
+                records -> {
+
+                    relationshipTask = null;
+
+                    for (Room room : records.rooms()) {
+
+                        roomIndex.put(room.roomId(), room);
+                    }
+
+                    assignments.getItems().setAll(
+                            records.assignments());
+
+                    assignments.refresh();
+
+                    roomCount.setText(
+                            String.valueOf(
+                                    records.assignments().size()));
+
+                    BigDecimal cost = service.calculateTotalCost(
+                            value,
+                            records.assignments());
+
+                    total.setText(cost.toPlainString());
+
+                    displayGuest(records.guest());
+
+                    displayHotel(records.hotel());
+
+                    displayPayment(records.payment());
+
+                    tabs.setDisable(false);
+
+                    updateActions();
+                },
+
+                error -> {
+
+                    relationshipTask = null;
+
+                    context.getNotificationManager().error(
+                            "Unable to retrieve reservation details.");
+
+                    updateActions();
+                }
+        );
 
         updateActions();
     }
 
     /**
-     * Displays the associated guest information.
+     * Holds the associated records retrieved
+     * for the selected reservation.
      */
-    private void displayGuest() {
+    private record ReservationRelationships(
+
+            List<ReservationRoom> assignments,
+
+            List<Room> rooms,
+
+            Optional<Guest> guest,
+
+            Optional<Hotel> hotel,
+
+            Optional<Payment> payment
+    ) {
+    }
+
+    /**
+     * Displays the associated guest information.
+     *
+     * @param guest the associated guest
+     */
+    private void displayGuest(Optional<Guest> guest) {
 
         guestDetails.setText(
 
-                data.getGuests().stream()
+                guest.map(value ->
 
-                        .filter(guest ->
-                                guest.guestId() == reservation.guestId())
+                                value.firstName() + " " + value.lastName()
 
-                        .findFirst()
+                                        + "\nGuest ID: " + value.guestId()
 
-                        .map(guest ->
+                                        + "\nIdentity: " + value.idNumber()
 
-                                guest.firstName() + " " + guest.lastName()
-
-                                        + "\nGuest ID: " + guest.guestId()
-
-                                        + "\nIdentity: " + guest.idNumber()
-
-                                        + "\nPhone: " + guest.phoneNumber()
+                                        + "\nPhone: " + value.phoneNumber()
 
                                         + "\nEmail: "
 
-                                        + (guest.email() == null
+                                        + (value.email() == null
 
                                         ? "Not provided"
 
-                                        : guest.email()))
+                                        : value.email()))
 
                         .orElse("Guest unavailable")
         );
@@ -433,31 +491,26 @@ public final class ReservationDetailsPane extends VBox {
 
     /**
      * Displays the associated hotel information.
+     *
+     * @param hotel the associated hotel
      */
-    private void displayHotel() {
+    private void displayHotel(Optional<Hotel> hotel) {
 
         hotelDetails.setText(
 
-                data.getHotels().stream()
+                hotel.map(value ->
 
-                        .filter(hotel ->
-                                hotel.hotelId() == reservation.hotelId())
+                                value.name()
 
-                        .findFirst()
+                                        + "\nHotel ID: " + value.hotelId()
 
-                        .map(hotel ->
+                                        + "\n" + value.street()
 
-                                hotel.name()
+                                        + ", " + value.city()
 
-                                        + "\nHotel ID: " + hotel.hotelId()
+                                        + ", " + value.region()
 
-                                        + "\n" + hotel.street()
-
-                                        + ", " + hotel.city()
-
-                                        + ", " + hotel.region()
-
-                                        + ", " + hotel.country())
+                                        + ", " + value.country())
 
                         .orElse("Hotel unavailable")
         );
@@ -465,34 +518,28 @@ public final class ReservationDetailsPane extends VBox {
 
     /**
      * Displays the associated payment information.
+     *
+     * @param payment the associated payment
      */
-    private void displayPayment() {
+    private void displayPayment(Optional<Payment> payment) {
 
         paymentDetails.setText(
 
-                data.getPayments().stream()
+                payment.map(value ->
 
-                        .filter(payment ->
-                                payment.reservationId()
-                                        == reservation.reservationId())
-
-                        .findFirst()
-
-                        .map(payment ->
-
-                                "Payment #" + payment.paymentId()
+                                "Payment #" + value.paymentId()
 
                                         + "\nAmount: "
 
-                                        + payment.amount().toPlainString()
+                                        + value.amount().toPlainString()
 
                                         + "\nMethod: "
 
-                                        + payment.paymentMethod()
+                                        + value.paymentMethod()
 
                                         + "\nDate: "
 
-                                        + payment.paymentDate())
+                                        + value.paymentDate())
 
                         .orElse("No payment has been recorded.")
         );
@@ -536,11 +583,7 @@ public final class ReservationDetailsPane extends VBox {
 
                             .filter(room ->
 
-                                    assignments.getItems().stream()
-
-                                            .noneMatch(value ->
-                                                    value.roomId()
-                                                            == room.roomId()))
+                                    !roomIndex.containsKey(room.roomId()))
 
                             .toList();
 
@@ -603,14 +646,9 @@ public final class ReservationDetailsPane extends VBox {
             return;
         }
 
-        List<Room> rooms = data.getRooms().stream()
+        Room room = roomIndex.get(selected.roomId());
 
-                .filter(room ->
-                        room.roomId() == selected.roomId())
-
-                .toList();
-
-        if (rooms.isEmpty()) {
+        if (room == null) {
 
             context.getNotificationManager().warning(
                     "The associated room is unavailable.");
@@ -623,7 +661,7 @@ public final class ReservationDetailsPane extends VBox {
 
                         selected.reservationId(),
 
-                        rooms,
+                        List.of(room),
 
                         data.getRoomTypes(),
 
@@ -722,6 +760,8 @@ public final class ReservationDetailsPane extends VBox {
         paymentDetails.setText("");
 
         assignments.getItems().clear();
+
+        roomIndex.clear();
 
         tabs.setDisable(true);
 

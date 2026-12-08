@@ -14,22 +14,13 @@ import javafx.scene.layout.VBox;
  * Displays application startup and database loading progress.
  */
 public final class SplashScreen extends VBox {
-
     private final GuiContext context;
-
-    private final ProgressBar progressBar =
-            new ProgressBar();
-
+    private final ProgressBar progressBar = new ProgressBar();
     private final Label statusLabel = new Label();
-
     private final Label percentageLabel = new Label();
-
     private final Label errorLabel = new Label();
-
     private final HBox actions = new HBox(12);
-
     private final Button retryButton = new Button("Retry");
-
     private final Button exitButton = new Button("Exit");
 
     /**
@@ -39,10 +30,7 @@ public final class SplashScreen extends VBox {
      * @param onRetry the loading retry action
      * @param onExit the application exit action
      */
-    public SplashScreen(
-            GuiContext context,
-            Runnable onRetry,
-            Runnable onExit) {
+    public SplashScreen(GuiContext context, Runnable onRetry, Runnable onExit) {
 
         this.context = context;
 
@@ -61,8 +49,7 @@ public final class SplashScreen extends VBox {
      * @param onRetry the retry action
      * @param onExit the exit action
      */
-    private void build(
-            Runnable onRetry, Runnable onExit) {
+    private void build(Runnable onRetry, Runnable onExit) {
 
         Label logo = new Label("A");
 

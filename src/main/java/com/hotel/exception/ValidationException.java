@@ -9,7 +9,7 @@ public class ValidationException extends RuntimeException {
      *
      * @param message the validation error message
      */
-    public ValidationException (String message) {
+    public ValidationException(String message) {
         super (message);
     }
 }

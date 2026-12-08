@@ -140,9 +140,8 @@ public class PaymentService {
      * @throws ValidationException if the reservation does not exist
      */
     private void requireReservationExists (int reservationId) {
-        if (reservationRepository.findById(reservationId).isEmpty()) {
+        if (reservationRepository.findById(reservationId).isEmpty())
             throw new ValidationException("Reservation does not exist.");
-        }
     }
 
     /**

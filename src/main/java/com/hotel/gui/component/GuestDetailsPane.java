@@ -5,6 +5,7 @@ import com.hotel.gui.state.ApplicationData;
 import com.hotel.gui.util.EntityPageSupport;
 import com.hotel.model.*;
 
+import javafx.concurrent.Task;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
@@ -16,7 +17,11 @@ import java.util.List;
  */
 public final class GuestDetailsPane extends VBox {
 
+    private final GuiContext context;
+
     private final ApplicationData data;
+
+    private Task<List<Reservation>> reservationTask;
 
     private final Label avatar = new Label();
 
@@ -51,6 +56,8 @@ public final class GuestDetailsPane extends VBox {
      * @param context the graphical application context
      */
     public GuestDetailsPane(GuiContext context) {
+
+        this.context = context;
 
         data = context.getApplicationData();
 
@@ -399,15 +406,23 @@ public final class GuestDetailsPane extends VBox {
     }
 
     /**
-     * Displays a guest and all associated reservations.
+     * Displays a guest and retrieves all associated
+     * reservations from the database.
      *
      * @param guest the selected guest
      */
     public void setGuest(Guest guest) {
 
-        if (guest == null) {
+        if (reservationTask != null) {
 
-            clear();
+            reservationTask.cancel();
+
+            reservationTask = null;
+        }
+
+        clear();
+
+        if (guest == null) {
 
             return;
         }
@@ -447,16 +462,46 @@ public final class GuestDetailsPane extends VBox {
 
                         : guest.email());
 
-        List<Reservation> associatedReservations =
+        reservationTask = context.getTaskManager().execute(
 
-                data.getReservations().stream()
+                () -> context.getApplicationContext()
+                        .getGuestService()
+                        .getReservations(guest.guestId()),
 
-                        .filter(reservation ->
+                associatedReservations -> {
 
-                                reservation.guestId()
-                                        == guest.guestId())
+                    reservationTask = null;
 
-                        .toList();
+                    displayReservations(
+                            associatedReservations);
+                },
+
+                error -> {
+
+                    reservationTask = null;
+
+                    String message = error.getMessage();
+
+                    context.getNotificationManager().error(
+
+                            message == null || message.isBlank()
+
+                                    ? "Failed to load guest reservations."
+
+                                    : message
+                    );
+                }
+        );
+    }
+
+    /**
+     * Displays associated reservations and calculates
+     * reservation statistics.
+     *
+     * @param associatedReservations the guest reservations
+     */
+    private void displayReservations(
+            List<Reservation> associatedReservations) {
 
         reservations.getItems().setAll(
                 associatedReservations);

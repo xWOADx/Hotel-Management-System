@@ -3,19 +3,26 @@ package com.hotel.gui.component;
 import com.hotel.gui.GuiContext;
 import com.hotel.gui.state.ApplicationData;
 import com.hotel.model.*;
+import com.hotel.service.ReservationService;
 
+import javafx.concurrent.Task;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 /**
  * Displays payment information and its associated reservation.
  */
 public final class PaymentDetailsPane extends VBox {
 
+    private final GuiContext context;
+
     private final ApplicationData data;
+
+    private Task<PaymentRelationships> relationshipTask;
 
     private final Label title = new Label();
 
@@ -41,6 +48,8 @@ public final class PaymentDetailsPane extends VBox {
      * @param context the graphical application context
      */
     public PaymentDetailsPane(GuiContext context) {
+
+        this.context = context;
 
         data = context.getApplicationData();
 
@@ -165,15 +174,22 @@ public final class PaymentDetailsPane extends VBox {
     }
 
     /**
-     * Displays a payment and its associated records.
+     * Displays a payment and retrieves its associated records.
      *
      * @param payment the selected payment
      */
     public void setPayment(Payment payment) {
 
-        if (payment == null) {
+        if (relationshipTask != null) {
 
-            clear();
+            relationshipTask.cancel();
+
+            relationshipTask = null;
+        }
+
+        clear();
+
+        if (payment == null) {
 
             return;
         }
@@ -213,47 +229,114 @@ public final class PaymentDetailsPane extends VBox {
                         + payment.paymentDate()
         );
 
-        Reservation reservation = data.getReservations()
+        reservationInformation.setText("Loading...");
 
-                .stream()
+        guestInformation.setText("Loading...");
 
-                .filter(value ->
-                        value.reservationId()
-                                == payment.reservationId())
+        relationshipTask = context.getTaskManager().execute(
 
-                .findFirst()
+                () -> loadRelationships(payment),
 
+                records -> {
+
+                    relationshipTask = null;
+
+                    if (records.reservation() == null) {
+
+                        reservationInformation.setText(
+                                "Associated reservation unavailable.");
+
+                        guestInformation.setText(
+                                "Associated guest unavailable.");
+
+                        return;
+                    }
+
+                    displayReservation(records.reservation());
+
+                    displayGuest(records.guest());
+
+                    updateFinancialSummary(
+                            payment,
+                            records.cost());
+                },
+
+                error -> {
+
+                    relationshipTask = null;
+
+                    reservationInformation.setText(
+                            "Unable to retrieve reservation.");
+
+                    guestInformation.setText(
+                            "Unable to retrieve guest.");
+
+                    reservationCost.setText("—");
+
+                    difference.setText("—");
+                }
+        );
+    }
+
+    /**
+     * Retrieves the associated reservation, guest,
+     * and calculated reservation cost.
+     *
+     * @param payment the selected payment
+     * @return the associated payment records
+     */
+    private PaymentRelationships loadRelationships(
+            Payment payment) {
+
+        Reservation reservation = context
+                .getApplicationContext()
+                .getPaymentService()
+                .getReservation(payment.paymentId())
                 .orElse(null);
 
         if (reservation == null) {
 
-            reservationInformation.setText(
-                    "Associated reservation unavailable.");
-
-            guestInformation.setText(
-                    "Associated guest unavailable.");
-
-            reservationCost.setText("—");
-
-            difference.setText("—");
-
-            difference.getStyleClass().removeAll(
-
-                    "payment-positive-value",
-
-                    "payment-negative-value",
-
-                    "payment-balanced-value"
-            );
-
-            return;
+            return new PaymentRelationships(
+                    null,
+                    Optional.empty(),
+                    null);
         }
 
-        displayReservation(reservation);
+        Optional<Guest> guest = context
+                .getApplicationContext()
+                .getGuestService()
+                .findById(reservation.guestId());
 
-        displayGuest(reservation.guestId());
+        ReservationService reservationService = context
+                .getApplicationContext()
+                .getReservationService();
 
-        updateFinancialSummary(payment, reservation);
+        BigDecimal cost = reservationService.calculateTotalCost(
+
+                reservation,
+
+                reservationService.getRoomAssignments(
+                        reservation.reservationId())
+        );
+
+        return new PaymentRelationships(
+                reservation,
+                guest,
+                cost);
+    }
+
+    /**
+     * Holds the associated records retrieved
+     * for the selected payment.
+     */
+    private record PaymentRelationships(
+
+            Reservation reservation,
+
+            Optional<Guest> guest,
+
+            BigDecimal cost
+    ) {
     }
 
     /**
@@ -307,70 +390,48 @@ public final class PaymentDetailsPane extends VBox {
     /**
      * Displays the guest associated with the reservation.
      *
-     * @param guestId the guest identifier
+     * @param guest the associated guest
      */
-    private void displayGuest(int guestId) {
+    private void displayGuest(Optional<Guest> guest) {
 
         guestInformation.setText(
 
-                data.getGuests().stream()
+                guest.map(value ->
 
-                        .filter(guest ->
-                                guest.guestId() == guestId)
-
-                        .findFirst()
-
-                        .map(guest ->
-
-                                "Guest ID: " + guest.guestId()
+                                "Guest ID: " + value.guestId()
 
                                         + "\nName: "
-                                        + guest.firstName()
+                                        + value.firstName()
                                         + " "
-                                        + guest.lastName()
+                                        + value.lastName()
 
                                         + "\nIdentity: "
-                                        + guest.idNumber()
+                                        + value.idNumber()
 
                                         + "\nPhone: "
-                                        + guest.phoneNumber()
+                                        + value.phoneNumber()
 
                                         + "\nEmail: "
 
-                                        + (guest.email() == null
+                                        + (value.email() == null
 
                                         ? "Not provided"
 
-                                        : guest.email()))
+                                        : value.email()))
 
                         .orElse("Associated guest unavailable.")
         );
     }
 
     /**
-     * Calculates the reservation cost and payment difference.
+     * Displays the reservation cost and payment difference.
      *
      * @param payment the recorded payment
-     * @param reservation the associated reservation
+     * @param cost the calculated reservation cost
      */
     private void updateFinancialSummary(
             Payment payment,
-            Reservation reservation) {
-
-        BigDecimal cost = data.getReservationRooms()
-
-                .stream()
-
-                .filter(value ->
-                        value.reservationId()
-                                == reservation.reservationId())
-
-                .map(ReservationRoom::nightlyRate)
-
-                .reduce(BigDecimal.ZERO, BigDecimal::add)
-
-                .multiply(BigDecimal.valueOf(
-                        reservation.numberOfNights()));
+            BigDecimal cost) {
 
         BigDecimal balance = cost.subtract(
                 payment.amount());

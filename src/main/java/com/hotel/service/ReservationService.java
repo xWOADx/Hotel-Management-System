@@ -455,16 +455,8 @@ public class ReservationService {
      * @return a list of associated rooms
      */
     public List<Room> getRooms (int reservationId) {
-        List<Room> rooms = new ArrayList<>();
-
-        for (ReservationRoom assignment :
-                getRoomAssignments(reservationId)) {
-
-            roomRepository.findById(assignment.roomId())
-                    .ifPresent(rooms::add);
-        }
-
-        return rooms;
+        ValidationUtils.requirePositiveId(reservationId, "Reservation ID");
+        return roomRepository.findByReservationId(reservationId);
     }
 
     /**
@@ -517,6 +509,24 @@ public class ReservationService {
 
     /**
      * Calculates the total accommodation cost using
+     * previously retrieved reservation and room assignments.
+     *
+     * @param reservation the associated reservation
+     * @param assignments the associated room assignments
+     * @return the total accommodation cost
+     */
+    public BigDecimal calculateTotalCost (Reservation reservation, List<ReservationRoom> assignments) {
+        BigDecimal totalNightlyRate = BigDecimal.ZERO;
+
+        for (ReservationRoom assignment : assignments) {
+            totalNightlyRate = totalNightlyRate.add(assignment.nightlyRate());
+        }
+
+        return totalNightlyRate.multiply(BigDecimal.valueOf(reservation.numberOfNights()));
+    }
+
+    /**
+     * Calculates the total accommodation cost using
      * the agreed nightly rates and number of nights.
      *
      * @param reservationId the reservation ID
@@ -524,22 +534,9 @@ public class ReservationService {
      * @throws ValidationException if the reservation does not exist
      */
     public BigDecimal calculateTotalCost (int reservationId) {
+        Reservation reservation = requireReservation(reservationId);
 
-        Reservation reservation =
-                requireReservation(reservationId);
-
-        BigDecimal totalNightlyRate = BigDecimal.ZERO;
-
-        for (ReservationRoom assignment :
-                getRoomAssignments(reservationId)) {
-
-            totalNightlyRate = totalNightlyRate.add(
-                    assignment.nightlyRate());
-        }
-
-        return totalNightlyRate.multiply(
-                BigDecimal.valueOf(
-                        reservation.numberOfNights()));
+        return calculateTotalCost(reservation, getRoomAssignments(reservationId));
     }
 
     // ---------------------------------------------- Internal Helper
@@ -593,121 +590,6 @@ public class ReservationService {
     }
 
     /**
-     * Validates the guest and hotel referenced by a reservation.
-     *
-     * @param reservation the reservation to validate
-     * @throws ValidationException if a referenced record is missing
-     */
-    private void validateRelationships (Reservation reservation) {
-
-        if (guestRepository.findById(reservation.guestId()).isEmpty()) {
-
-            throw new ValidationException(
-                    "Guest does not exist.");
-        }
-
-        if (hotelRepository
-                .findById(reservation.hotelId()).isEmpty()) {
-
-            throw new ValidationException(
-                    "Hotel does not exist.");
-        }
-    }
-
-    /**
-     * Validates a room assignment, including hotel consistency
-     * and availability for active reservations.
-     *
-     * @param reservation the associated reservation
-     * @param assignment the requested room assignment
-     * @param excludedReservationId the reservation to exclude
-     *        from conflict checking, or zero for a new reservation
-     * @throws ValidationException if the assignment is invalid
-     */
-    private void validateAssignment (Reservation reservation, ReservationRoom assignment, int excludedReservationId) {
-
-        ValidationUtils.requirePositiveId(
-                assignment.roomId(), "Room ID");
-
-        ValidationUtils.requireMoney(
-                assignment.nightlyRate(), "Nightly rate");
-
-        Room room = roomRepository
-                .findById(assignment.roomId())
-                .orElseThrow(() -> new ValidationException(
-                        "Room does not exist."));
-
-        if (room.hotelId() != reservation.hotelId()) {
-
-            throw new ValidationException(
-                    "All assigned rooms must belong "
-                            + "to the reservation's hotel.");
-        }
-
-        if (isActive(reservation.status())) {
-
-            if (room.operationalStatus()
-                    != OperationalStatus.OPERATIONAL) {
-
-                throw new ValidationException(
-                        "Room " + room.roomNumber()
-                                + " is not operational.");
-            }
-
-            if (reservationRoomRepository.hasConflict(
-                    room.roomId(),
-                    excludedReservationId,
-                    reservation.checkInDate(),
-                    reservation.checkOutDate())) {
-
-                throw new ValidationException(
-                        "Room " + room.roomNumber()
-                                + " is unavailable during "
-                                + "the requested period.");
-            }
-        }
-    }
-
-    /**
-     * Ensures that the assigned rooms can accommodate
-     * the total number of adults and children.
-     *
-     * @param reservation the reservation to validate
-     * @param assignments the proposed room assignments
-     * @throws ValidationException if room capacity is insufficient
-     *         or a referenced room or room type does not exist
-     */
-    private void validateOccupancy (Reservation reservation, List<ReservationRoom> assignments) {
-
-        long capacity = 0;
-
-        for (ReservationRoom assignment : assignments) {
-
-            Room room = roomRepository
-                    .findById(assignment.roomId())
-                    .orElseThrow(() -> new ValidationException(
-                            "Room does not exist."));
-
-            RoomType roomType = roomTypeRepository
-                    .findById(room.roomTypeId())
-                    .orElseThrow(() -> new ValidationException(
-                            "Room type does not exist."));
-
-            capacity += roomType.maxOccupancy();
-        }
-
-        int guests = reservation.numOfAdults()
-                + reservation.numOfChildren();
-
-        if (guests > capacity) {
-
-            throw new ValidationException(
-                    "Insufficient room capacity. Guests: "
-                            + guests + ", capacity: " + capacity);
-        }
-    }
-
-    /**
      * Validates a reservation status transition.
      *
      * @param current the current reservation status
@@ -727,5 +609,76 @@ public class ReservationService {
         if (!valid)
             throw new ValidationException("Invalid reservation status transition: " + current + " -> " + next);
 
+    }
+
+    /**
+     * Validates the guest and hotel referenced by a reservation.
+     *
+     * @param reservation the reservation to validate
+     * @throws ValidationException if a referenced record is missing
+     */
+    private void validateRelationships (Reservation reservation) {
+        if (guestRepository.findById(reservation.guestId()).isEmpty())
+            throw new ValidationException("Guest does not exist.");
+
+        if (hotelRepository.findById(reservation.hotelId()).isEmpty())
+            throw new ValidationException("Hotel does not exist.");
+    }
+
+    /**
+     * Validates a room assignment, including hotel consistency
+     * and availability for active reservations.
+     *
+     * @param reservation the associated reservation
+     * @param assignment the requested room assignment
+     * @param excludedReservationId the reservation to exclude
+     *        from conflict checking, or zero for a new reservation
+     * @throws ValidationException if the assignment is invalid
+     */
+    private void validateAssignment (Reservation reservation, ReservationRoom assignment, int excludedReservationId) {
+        ValidationUtils.requirePositiveId(assignment.roomId(), "Room ID");
+        ValidationUtils.requireMoney(assignment.nightlyRate(), "Nightly rate");
+
+        Room room = roomRepository.findById(assignment.roomId())
+                .orElseThrow(() -> new ValidationException("Room does not exist."));
+
+        if (room.hotelId() != reservation.hotelId())
+            throw new ValidationException("All assigned rooms must belong to the reservation's hotel.");
+
+        if (isActive(reservation.status())) {
+            if (room.operationalStatus() != OperationalStatus.OPERATIONAL)
+                throw new ValidationException("Room " + room.roomNumber() + " is not operational.");
+
+            if (reservationRoomRepository.hasConflict(room.roomId(), excludedReservationId, reservation.checkInDate(), reservation.checkOutDate()))
+                throw new ValidationException("Room " + room.roomNumber() + " is unavailable during the requested period.");
+        }
+    }
+
+    /**
+     * Ensures that the assigned rooms can accommodate
+     * the total number of adults and children.
+     *
+     * @param reservation the reservation to validate
+     * @param assignments the proposed room assignments
+     * @throws ValidationException if room capacity is insufficient
+     *         or a referenced room or room type does not exist
+     */
+    private void validateOccupancy (Reservation reservation, List<ReservationRoom> assignments) {
+        long capacity = 0;
+
+        for (ReservationRoom assignment : assignments) {
+            Room room = roomRepository.findById(assignment.roomId())
+                    .orElseThrow(() -> new ValidationException("Room does not exist."));
+
+            RoomType roomType = roomTypeRepository.findById(room.roomTypeId())
+                    .orElseThrow(() -> new ValidationException("Room type does not exist."));
+
+            capacity += roomType.maxOccupancy();
+        }
+
+        int guests = reservation.numOfAdults() + reservation.numOfChildren();
+
+        if (guests > capacity)
+            throw new ValidationException("Insufficient room capacity. Guests: " + guests + ", capacity: " + capacity);
     }
 }

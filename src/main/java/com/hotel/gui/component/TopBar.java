@@ -27,15 +27,10 @@ import java.time.format.DateTimeFormatter;
  * Provides the application header and global controls.
  */
 public final class TopBar extends HBox {
-
     private final GuiContext context;
-
     private final Label pageTitle = new Label();
-
     private final Label pageDescription = new Label();
-
     private final Label refreshStatus = new Label();
-
     private final Button themeButton = new Button();
 
     /**
@@ -44,9 +39,7 @@ public final class TopBar extends HBox {
      * @param context the graphical application context
      * @param navigationManager the navigation manager
      */
-    public TopBar(
-            GuiContext context,
-            NavigationManager navigationManager) {
+    public TopBar(GuiContext context, NavigationManager navigationManager) {
 
         this.context = context;
 

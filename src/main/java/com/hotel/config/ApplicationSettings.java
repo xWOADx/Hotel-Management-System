@@ -23,7 +23,7 @@ public record ApplicationSettings (
      * @param scale the percentage
      * @return whether the percentage is supported
      */
-    public static boolean isSupportedScale (int scale) {
+    public static boolean isSupportedScale(int scale) {
         return scale == 90 || scale == 100 || scale == 110 || scale == 125 || scale == 150;
     }
 
@@ -32,7 +32,7 @@ public record ApplicationSettings (
      *
      * @return default settings
      */
-    public static ApplicationSettings defaults () {
+    public static ApplicationSettings defaults() {
         return new ApplicationSettings(Theme.LIGHT, true, true, 0.40, false, true, true, true, 60, 100);
     }
 }

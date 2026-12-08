@@ -22,15 +22,15 @@ public final class DatabaseConfig {
 
     private DatabaseConfig() {}
 
-    public static String getUrl () {
+    public static String getUrl() {
         return properties.getProperty("db.url");
     }
 
-    public static String getUsername () {
+    public static String getUsername() {
         return properties.getProperty("db.username");
     }
 
-    public static String getPassword () {
+    public static String getPassword() {
         return properties.getProperty("db.password");
     }
 }

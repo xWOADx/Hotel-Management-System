@@ -14,7 +14,7 @@ public final class ValidationUtils {
     /**
      * Prevents instantiation of this utility class.
      */
-    private ValidationUtils () {}
+    private ValidationUtils() {}
 
     /**
      * Validates that an object is not null.
@@ -23,7 +23,7 @@ public final class ValidationUtils {
      * @param fieldName the name of the field
      * @throws ValidationException if the value is null
      */
-    public static void requireNonNull (Object value, String fieldName) {
+    public static void requireNonNull(Object value, String fieldName) {
         if (value == null) {
             throw new ValidationException(fieldName + " is required.");
         }
@@ -37,7 +37,7 @@ public final class ValidationUtils {
      * @param maxLength the maximum permitted length
      * @throws ValidationException if the text is invalid
      */
-    public static void requireText (String value, String fieldName, int maxLength) {
+    public static void requireText(String value, String fieldName, int maxLength) {
         if (value == null || value.isBlank())
             throw new ValidationException(fieldName + " is required.");
 
@@ -52,7 +52,7 @@ public final class ValidationUtils {
      * @param maxLength the maximum permitted length
      * @throws ValidationException if the maximum length is exceeded
      */
-    public static void validateLength (String value, String fieldName, int maxLength) {
+    public static void validateLength(String value, String fieldName, int maxLength) {
         if (value != null && value.codePointCount(0, value.length()) > maxLength)
             throw new ValidationException(fieldName + " must not exceed " + maxLength + " characters.");
     }
@@ -64,7 +64,7 @@ public final class ValidationUtils {
      * @param fieldName the name of the identifier
      * @throws ValidationException if the identifier is invalid
      */
-    public static void requirePositiveId (int id, String fieldName) {
+    public static void requirePositiveId(int id, String fieldName) {
         if (id <= 0)
             throw new ValidationException(fieldName + " must be positive.");
     }
@@ -78,7 +78,7 @@ public final class ValidationUtils {
      * @param max the maximum permitted value
      * @throws ValidationException if the value is outside the range
      */
-    public static void requireRange (int value, String fieldName, int min, int max) {
+    public static void requireRange(int value, String fieldName, int min, int max) {
         if (value < min || value > max)
             throw new ValidationException(fieldName + " must be between " + min + " and " + max + ".");
     }
@@ -91,7 +91,7 @@ public final class ValidationUtils {
      * @param fieldName the name of the field
      * @throws ValidationException if the monetary value is invalid
      */
-    public static void requireMoney (BigDecimal value, String fieldName) {
+    public static void requireMoney(BigDecimal value, String fieldName) {
         requireNonNull(value, fieldName);
 
         if (value.signum() <= 0)
@@ -112,7 +112,7 @@ public final class ValidationUtils {
      * @param phoneNumber the phone number to validate
      * @throws ValidationException if the phone number is invalid
      */
-    public static void requirePhoneNumber (String phoneNumber) {
+    public static void requirePhoneNumber(String phoneNumber) {
         requireText(phoneNumber, "Phone number", 20);
 
         if (!phoneNumber.matches("\\+?[0-9][0-9 ()-]*"))
@@ -130,7 +130,7 @@ public final class ValidationUtils {
      * @param email the email address to validate
      * @throws ValidationException if the email address is invalid
      */
-    public static void validateEmail (String email) {
+    public static void validateEmail(String email) {
         if (email == null || email.isBlank())
             return;
 
@@ -147,7 +147,7 @@ public final class ValidationUtils {
      * @param checkOutDate the check-out date
      * @throws ValidationException if the date range is invalid
      */
-    public static void requireDateRange (LocalDate checkInDate, LocalDate checkOutDate) {
+    public static void requireDateRange(LocalDate checkInDate, LocalDate checkOutDate) {
         requireNonNull(checkInDate, "Check-in date");
         requireNonNull(checkOutDate, "Check-out date");
 
@@ -162,7 +162,7 @@ public final class ValidationUtils {
      * @param value the text to normalize
      * @return the normalized text, or null if blank
      */
-    public static String normalizeOptionalText (String value) {
+    public static String normalizeOptionalText(String value) {
         if (value == null || value.isBlank()) {
             return null;
         }
@@ -176,7 +176,7 @@ public final class ValidationUtils {
      * @param value the search term
      * @return the normalized search term, or an empty string
      */
-    public static String normalizeSearchTerm (String value) {
+    public static String normalizeSearchTerm(String value) {
         return value == null ? "" : value.strip();
     }
 }

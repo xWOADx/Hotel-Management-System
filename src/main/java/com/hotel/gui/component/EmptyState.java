@@ -16,9 +16,7 @@ public final class EmptyState extends VBox {
      * @param title the empty-state heading
      * @param description the explanatory message
      */
-    public EmptyState(
-            String title,
-            String description) {
+    public EmptyState(String title, String description) {
 
         setAlignment(Pos.CENTER);
 

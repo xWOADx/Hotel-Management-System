@@ -16,9 +16,7 @@ import org.kordamp.ikonli.Ikon;
  * Displays a dashboard key performance indicator.
  */
 public final class StatCard extends VBox {
-
     private final Label valueLabel = new Label("—");
-
     private final Label descriptionLabel = new Label();
 
     /**
@@ -28,10 +26,7 @@ public final class StatCard extends VBox {
      * @param description the metric description
      * @param icon the metric icon
      */
-    public StatCard(
-            String title,
-            String description,
-            Ikon icon) {
+    public StatCard(String title, String description, Ikon icon) {
 
         getStyleClass().add("stat-card");
 

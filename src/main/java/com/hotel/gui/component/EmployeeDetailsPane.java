@@ -1,10 +1,10 @@
 package com.hotel.gui.component;
 
 import com.hotel.gui.GuiContext;
-import com.hotel.gui.state.ApplicationData;
 import com.hotel.model.Employee;
 import com.hotel.model.Hotel;
 
+import javafx.concurrent.Task;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
@@ -14,7 +14,9 @@ import javafx.scene.layout.*;
  */
 public final class EmployeeDetailsPane extends VBox {
 
-    private final ApplicationData data;
+    private final GuiContext context;
+
+    private Task<HotelDetails> hotelTask;
 
     private final Label initials = new Label();
 
@@ -43,7 +45,7 @@ public final class EmployeeDetailsPane extends VBox {
      */
     public EmployeeDetailsPane(GuiContext context) {
 
-        data = context.getApplicationData();
+        this.context = context;
 
         setSpacing(18);
 
@@ -200,15 +202,22 @@ public final class EmployeeDetailsPane extends VBox {
     }
 
     /**
-     * Displays an employee and the associated hotel.
+     * Displays an employee and retrieves the associated hotel.
      *
      * @param employee the selected employee
      */
     public void setEmployee(Employee employee) {
 
-        if (employee == null) {
+        if (hotelTask != null) {
 
-            clear();
+            hotelTask.cancel();
+
+            hotelTask = null;
+        }
+
+        clear();
+
+        if (employee == null) {
 
             return;
         }
@@ -250,7 +259,86 @@ public final class EmployeeDetailsPane extends VBox {
                         : employee.email()
         );
 
-        displayHotel(employee.hotelId());
+        assignedHotel.setText("Loading...");
+
+        hotelInformation.setText(
+                "Loading associated hotel...");
+
+        loadHotel(employee);
+    }
+
+    /**
+     * Retrieves the associated hotel and employee count
+     * from the database.
+     *
+     * @param employee the selected employee
+     */
+    private void loadHotel(Employee employee) {
+
+        hotelTask = context.getTaskManager().execute(
+
+                () -> {
+
+                    Hotel hotel = context.getApplicationContext()
+                            .getEmployeeService()
+                            .getHotel(employee.employeeId())
+                            .orElse(null);
+
+                    long employees = hotel == null
+
+                            ? 0
+
+                            : context.getApplicationContext()
+                            .getHotelService()
+                            .getEmployees(hotel.hotelId())
+                            .size();
+
+                    return new HotelDetails(hotel, employees);
+                },
+
+                details -> {
+
+                    hotelTask = null;
+
+                    displayHotel(
+                            employee.hotelId(),
+                            details.hotel(),
+                            details.employees());
+                },
+
+                error -> {
+
+                    hotelTask = null;
+
+                    assignedHotel.setText(
+                            "#" + employee.hotelId());
+
+                    hotelInformation.setText(
+                            "Failed to load associated hotel.");
+
+                    String message = error.getMessage();
+
+                    context.getNotificationManager().error(
+
+                            message == null || message.isBlank()
+
+                                    ? "Failed to load employee hotel."
+
+                                    : message
+                    );
+                }
+        );
+    }
+
+    /**
+     * Holds the associated hotel and its employee count.
+     */
+    private record HotelDetails(
+
+            Hotel hotel,
+
+            long employees
+    ) {
     }
 
     /**
@@ -272,17 +360,13 @@ public final class EmployeeDetailsPane extends VBox {
      * Displays the associated hotel information.
      *
      * @param hotelId the hotel identifier
+     * @param hotel the associated hotel
+     * @param employees the number of assigned employees
      */
-    private void displayHotel(int hotelId) {
-
-        Hotel hotel = data.getHotels().stream()
-
-                .filter(value ->
-                        value.hotelId() == hotelId)
-
-                .findFirst()
-
-                .orElse(null);
+    private void displayHotel(
+            int hotelId,
+            Hotel hotel,
+            long employees) {
 
         if (hotel == null) {
 
@@ -295,13 +379,6 @@ public final class EmployeeDetailsPane extends VBox {
         }
 
         assignedHotel.setText(hotel.name());
-
-        long employees = data.getEmployees().stream()
-
-                .filter(value ->
-                        value.hotelId() == hotelId)
-
-                .count();
 
         hotelInformation.setText(
 

@@ -4,11 +4,14 @@ import com.hotel.gui.GuiContext;
 import com.hotel.gui.state.ApplicationData;
 import com.hotel.gui.util.EntityPageSupport;
 import com.hotel.model.*;
+import com.hotel.service.RoomService;
 
+import javafx.concurrent.Task;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -16,7 +19,11 @@ import java.util.Map;
  */
 public final class RoomDetailsPane extends VBox {
 
+    private final GuiContext context;
+
     private final ApplicationData data;
+
+    private Task<RoomRelationships> relationshipTask;
 
     private final Label title = new Label();
 
@@ -54,6 +61,8 @@ public final class RoomDetailsPane extends VBox {
      * @param context the graphical application context
      */
     public RoomDetailsPane(GuiContext context) {
+
+        this.context = context;
 
         data = context.getApplicationData();
 
@@ -338,20 +347,26 @@ public final class RoomDetailsPane extends VBox {
     }
 
     /**
-     * Displays the selected room and its associated records.
+     * Displays the selected room and retrieves its
+     * associated records from the database.
      *
      * @param room the selected room
      */
     public void setRoom(Room room) {
 
-        if (room == null) {
+        if (relationshipTask != null) {
 
-            clear();
+            relationshipTask.cancel();
+
+            relationshipTask = null;
+        }
+
+        clear();
+
+        if (room == null) {
 
             return;
         }
-
-        tabs.setDisable(false);
 
         title.setText("Room " + room.roomNumber());
 
@@ -361,34 +376,85 @@ public final class RoomDetailsPane extends VBox {
 
         updateStatus(room.operationalStatus());
 
-        displayHotel(room.hotelId());
+        int id = room.roomId();
 
-        displayRoomType(room.roomTypeId());
+        RoomService service = context
+                .getApplicationContext()
+                .getRoomService();
 
-        reservationIndex.clear();
+        relationshipTask = context.getTaskManager().execute(
 
-        for (Reservation reservation : data.getReservations()) {
+                () -> new RoomRelationships(
 
-            reservationIndex.put(
-                    reservation.reservationId(),
-                    reservation);
-        }
+                        service.getHotel(id).orElse(null),
 
-        assignments.getItems().setAll(
+                        service.getRoomType(id).orElse(null),
 
-                data.getReservationRooms().stream()
+                        service.getReservations(id),
 
-                        .filter(assignment ->
-                                assignment.roomId() == room.roomId())
+                        service.getReservationAssignments(id)
+                ),
 
-                        .toList()
+                records -> {
+
+                    relationshipTask = null;
+
+                    displayHotel(records.hotel());
+
+                    displayRoomType(records.roomType());
+
+                    for (Reservation reservation : records.reservations()) {
+
+                        reservationIndex.put(
+                                reservation.reservationId(),
+                                reservation);
+                    }
+
+                    assignments.getItems().setAll(
+                            records.assignments());
+
+                    assignments.refresh();
+
+                    reservationCount.setText(
+
+                            String.valueOf(
+                                    records.assignments().size()));
+
+                    tabs.setDisable(false);
+                },
+
+                error -> {
+
+                    relationshipTask = null;
+
+                    String message = error.getMessage();
+
+                    context.getNotificationManager().error(
+
+                            message == null || message.isBlank()
+
+                                    ? "Failed to load room details."
+
+                                    : message
+                    );
+                }
         );
+    }
 
-        assignments.refresh();
+    /**
+     * Holds the associated records retrieved
+     * for a selected room.
+     */
+    private record RoomRelationships(
 
-        reservationCount.setText(
+            Hotel hotel,
 
-                String.valueOf(assignments.getItems().size()));
+            RoomType roomType,
+
+            List<Reservation> reservations,
+
+            List<ReservationRoom> assignments
+    ) {
     }
 
     /**
@@ -420,17 +486,9 @@ public final class RoomDetailsPane extends VBox {
     /**
      * Displays the associated hotel.
      *
-     * @param hotelId the hotel identifier
+     * @param hotel the associated hotel
      */
-    private void displayHotel(int hotelId) {
-
-        Hotel hotel = data.getHotels().stream()
-
-                .filter(value -> value.hotelId() == hotelId)
-
-                .findFirst()
-
-                .orElse(null);
+    private void displayHotel(Hotel hotel) {
 
         if (hotel == null) {
 
@@ -459,18 +517,9 @@ public final class RoomDetailsPane extends VBox {
     /**
      * Displays the associated room type.
      *
-     * @param roomTypeId the room type identifier
+     * @param roomType the associated room type
      */
-    private void displayRoomType(int roomTypeId) {
-
-        RoomType roomType = data.getRoomTypes().stream()
-
-                .filter(value ->
-                        value.roomTypeId() == roomTypeId)
-
-                .findFirst()
-
-                .orElse(null);
+    private void displayRoomType(RoomType roomType) {
 
         if (roomType == null) {
 

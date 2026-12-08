@@ -11,7 +11,7 @@ public final class ConnectionFactory {
 
     private ConnectionFactory () {}
 
-    public static Connection getConnection () {
+    public static Connection getConnection() {
         try {
             return DriverManager.getConnection(DatabaseConfig.getUrl(), DatabaseConfig.getUsername(), DatabaseConfig.getPassword());
         } catch (SQLException e) {

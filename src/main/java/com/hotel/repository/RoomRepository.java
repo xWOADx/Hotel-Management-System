@@ -215,6 +215,44 @@ public class RoomRepository {
     }
 
     /**
+     * Retrieves all rooms associated with a reservation.
+     *
+     * @param reservationId the reservation identifier
+     * @return all rooms associated with the reservation
+     * @throws DatabaseException if the retrieval fails
+     */
+    public List<Room> findByReservationId (int reservationId) {
+        String sql = """
+            SELECT r.*
+            FROM room r
+            JOIN reservation_room rr
+                ON r.RoomID = rr.RoomID
+            WHERE rr.ReservationID = ?
+            ORDER BY r.RoomID
+            """;
+
+        List<Room> rooms = new ArrayList<>();
+
+        try (Connection connection = ConnectionFactory.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, reservationId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+
+                while (rs.next()) {
+                    rooms.add(mapRow(rs));
+                }
+
+                return rooms;
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to retrieve rooms for reservation.", e);
+        }
+    }
+
+    /**
      * Retrieves all rooms associated with a room type.
      *
      * @param roomTypeId the room type identifier
